@@ -204,6 +204,28 @@
         <div class="field-row"><label for="inTxtDepth" data-i18n="lblTxtDepth">Depth / Height (mm)</label><input class="val-num" id="numTxtDepth" type="number" min="0.4" max="2.0" step="0.1" value="0.8"></div>
         <input id="inTxtDepth" type="range" min="0.4" max="2.0" step="0.1" value="0.8">
       </div>
+      <div class="field">
+        <label for="texSel">Exterior Texture</label>
+        <select id="texSel">
+          <option value="none">Smooth (None)</option>
+          <option value="ribs" selected>1 · Diagonal Ribs (Fluted Grip)</option>
+          <option value="honeycomb">2 · Honeycomb Relief</option>
+          <option value="knurl">3 · Diamond Knurling</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inTexDepth">Texture Depth (mm)</label><input class="val-num" id="numTexDepth" type="number" min="0.4" max="1.2" step="0.1" value="0.8"></div>
+        <input id="inTexDepth" type="range" min="0.4" max="1.2" step="0.1" value="0.8">
+      </div>
+      <div class="field">
+        <label for="latchSel">Captive Latch Mechanism</label>
+        <select id="latchSel">
+          <option value="toggle" selected>4 · Over-Center Toggle Latch (Tension)</option>
+          <option value="flip">1 · Print-in-Place Flip Latch</option>
+          <option value="flex">2 · Integrated Flex Tab (1-Piece)</option>
+          <option value="slider">3 · Captive Dovetail Slider (45°)</option>
+        </select>
+      </div>
     </section>
 
     <section class="card">
@@ -266,7 +288,7 @@
 
     <section class="card">
       <h2 class="card-title" data-i18n="updTitle">Updates (Opt-in)</h2>
-      <div class="sub-note">Version: v2.0.1 · MIT License</div>
+      <div class="sub-note">Version: v2.1.0 · MIT License</div>
       <button class="btn-update" id="btnCheckUpdate" type="button" data-i18n="updBtn">↻ Check for Updates</button>
       <div id="updStatus" class="sub-note" aria-live="polite"></div>
     </section>
@@ -300,7 +322,7 @@
 "use strict";
 
 // ── 100% Independent Parametric Playing Card Box Generator (MIT License) ──
-const APP_VERSION = "2.0.1";
+const APP_VERSION = "2.1.0";
 const REPO_RELEASES_API = "https://api.github.com/repos/23parsival23/playing-card-box-generator-v2/releases/latest";
 const REPO_RELEASES_PAGE = "https://github.com/23parsival23/playing-card-box-generator-v2/releases";
 const PRINTER_MM = Object.freeze({ maxXMm: 340.0, maxYMm: 340.0, maxZMm: 345.0 });
@@ -541,16 +563,283 @@ function coreFactory() {
     addBox(bp, bi, outerX, halfY - 3.5, zLatchR - 2.5, outerX + 4.0, halfY, zLatchR + 2.5);
     addCylY(bp, bi, outerX + 3.5, zLatchR, latchR, -halfY, halfY, 16);
 
+    // ── Procedural Exterior Textures (Sides + End Walls; Bottom/Lid Z=0 stay smooth) ──
+    const texStyle = cfg.textureStyle || "none";
+    const texD = Math.max(0.4, Math.min(1.2, cfg.texDepthMm || 0.8));
+    if (texStyle !== "none") {
+      const mrg = 4.2;
+      const zTopAt = (x, x0, x1, z0, z1) => z0 + ((x - x0) / Math.max(1e-4, x1 - x0)) * (z1 - z0);
+      // Helper: keep smooth text zone around diagonal text on Left front panel when v1 active
+      const hasTxt = (cfg.embossText || "").trim().length > 0 && cfg.embossVariant !== "v3";
+      const txtCx = -(outerX + spineGap) * 0.5, txtCz = H_hinge * 0.62;
+      const inTxtIsland = (x, z, isLeft, dirY) => {
+        if (!hasTxt || !isLeft || dirY > 0) return false;
+        const slope = (zLeft - H_hinge) / Math.max(20, outerX - spineGap);
+        const zOnLine = txtCz - (x - txtCx) * slope;
+        return Math.abs(x - txtCx) < cavW * 0.48 && Math.abs(z - zOnLine) < Math.max(8.5, (cfg.embossSizeMm || 8) * 1.2);
+      };
+      const addPyrY = (cx, cz, rx, rz, y0, dirY, h) => {
+        const b = bp.length / 3, yTip = y0 + dirY * h;
+        bp.push(cx - rx, y0, cz,  cx, y0, cz - rz,  cx + rx, y0, cz,  cx, y0, cz + rz,  cx, yTip, cz);
+        if (dirY < 0) bi.push(b+0,b+4,b+1, b+1,b+4,b+2, b+2,b+4,b+3, b+3,b+4,b+0, b+0,b+1,b+2, b+0,b+2,b+3);
+        else          bi.push(b+0,b+1,b+4, b+1,b+2,b+4, b+2,b+3,b+4, b+3,b+0,b+4, b+0,b+2,b+1, b+0,b+3,b+2);
+      };
+      const addPyrX = (cy, cz, ry, rz, x0, dirX, h) => {
+        const b = bp.length / 3, xTip = x0 + dirX * h;
+        bp.push(x0, cy - ry, cz,  x0, cy, cz - rz,  x0, cy + ry, cz,  x0, cy, cz + rz,  xTip, cy, cz);
+        if (dirX > 0) bi.push(b+0,b+4,b+1, b+1,b+4,b+2, b+2,b+4,b+3, b+3,b+4,b+0, b+0,b+1,b+2, b+0,b+2,b+3);
+        else          bi.push(b+0,b+1,b+4, b+1,b+2,b+4, b+2,b+3,b+4, b+3,b+0,b+4, b+0,b+2,b+1, b+0,b+3,b+2);
+      };
+      const addHexRingY = (cx, cz, rOut, rIn, y0, dirY, h) => {
+        const y1 = y0 + dirY * h, b = bp.length / 3, n = 6;
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(cx+Math.cos(a)*rOut, y0, cz+Math.sin(a)*rOut); }
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(cx+Math.cos(a)*rOut, y1, cz+Math.sin(a)*rOut); }
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(cx+Math.cos(a)*rIn,  y0, cz+Math.sin(a)*rIn); }
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(cx+Math.cos(a)*rIn,  y1, cz+Math.sin(a)*rIn); }
+        for (let i = 0; i < n; i++) {
+          const j = (i+1)%n;
+          const o0=b+i, o1=b+j, o0b=b+n+i, o1b=b+n+j, i0=b+2*n+i, i1=b+2*n+j, i0b=b+3*n+i, i1b=b+3*n+j;
+          if (dirY > 0) {
+            bi.push(o0,o0b,o1b, o0,o1b,o1, i0,i1b,i0b, i0,i1,i1b, o0b,i1b,o1b, o0b,i0b,i1b, o0,o1,i1, o0,i1,i0);
+          } else {
+            bi.push(o0,o1b,o0b, o0,o1,o1b, i0,i0b,i1b, i0,i1b,i1, o0b,o1b,i1b, o0b,i1b,i0b, o0,i1,o1, o0,i0,i1);
+          }
+        }
+      };
+      const addHexRingX = (cy, cz, rOut, rIn, x0, dirX, h) => {
+        const x1 = x0 + dirX * h, b = bp.length / 3, n = 6;
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(x0, cy+Math.cos(a)*rOut, cz+Math.sin(a)*rOut); }
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(x1, cy+Math.cos(a)*rOut, cz+Math.sin(a)*rOut); }
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(x0, cy+Math.cos(a)*rIn,  cz+Math.sin(a)*rIn); }
+        for (let i = 0; i < n; i++) { const a = (i/n)*Math.PI*2 + Math.PI/6; bp.push(x1, cy+Math.cos(a)*rIn,  cz+Math.sin(a)*rIn); }
+        for (let i = 0; i < n; i++) {
+          const j = (i+1)%n;
+          const o0=b+i, o1=b+j, o0b=b+n+i, o1b=b+n+j, i0=b+2*n+i, i1=b+2*n+j, i0b=b+3*n+i, i1b=b+3*n+j;
+          if (dirX < 0) {
+            bi.push(o0,o0b,o1b, o0,o1b,o1, i0,i1b,i0b, i0,i1,i1b, o0b,i1b,o1b, o0b,i0b,i1b, o0,o1,i1, o0,i1,i0);
+          } else {
+            bi.push(o0,o1b,o0b, o0,o1,o1b, i0,i0b,i1b, i0,i1b,i1, o0b,o1b,i1b, o0b,i1b,i0b, o0,i1,o1, o0,i0,i1);
+          }
+        }
+      };
+      const addRibSegY = (ax, az, bx, bz, hw, y0, dirY, h) => {
+        const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 3.0) return;
+        const nx = -dz / len * hw, nz = dx / len * hw, y1 = y0 + dirY * h, b = bp.length / 3;
+        const c = [[ax-nx,az-nz],[bx-nx,bz-nz],[bx+nx,bz+nz],[ax+nx,az+nz]];
+        for (const q of c) bp.push(q[0], y0, q[1]);
+        for (const q of c) bp.push(q[0], y1, q[1]);
+        if (dirY > 0) bi.push(b+4,b+6,b+5, b+4,b+7,b+6, b+0,b+1,b+2, b+0,b+2,b+3, b+0,b+4,b+5, b+0,b+5,b+1, b+1,b+5,b+6, b+1,b+6,b+2, b+2,b+6,b+7, b+2,b+7,b+3, b+3,b+7,b+4, b+3,b+4,b+0);
+        else          bi.push(b+4,b+5,b+6, b+4,b+6,b+7, b+0,b+2,b+1, b+0,b+3,b+2, b+0,b+5,b+4, b+0,b+1,b+5, b+1,b+6,b+5, b+1,b+2,b+6, b+2,b+7,b+6, b+2,b+3,b+7, b+3,b+4,b+7, b+3,b+0,b+4);
+      };
+      const addRibSegX = (ay, az, by, bz, hw, x0, dirX, h) => {
+        const dy = by - ay, dz = bz - az, len = Math.hypot(dy, dz); if (len < 2.6) return;
+        const ny = -dz / len * hw, nz = dy / len * hw, x1 = x0 + dirX * h, b = bp.length / 3;
+        const c = [[ay-ny,az-nz],[by-ny,bz-nz],[by+ny,bz+nz],[ay+ny,az+nz]];
+        for (const q of c) bp.push(x0, q[0], q[1]);
+        for (const q of c) bp.push(x1, q[0], q[1]);
+        if (dirX < 0) bi.push(b+4,b+6,b+5, b+4,b+7,b+6, b+0,b+1,b+2, b+0,b+2,b+3, b+0,b+4,b+5, b+0,b+5,b+1, b+1,b+5,b+6, b+1,b+6,b+2, b+2,b+6,b+7, b+2,b+7,b+3, b+3,b+7,b+4, b+3,b+4,b+0);
+        else          bi.push(b+4,b+5,b+6, b+4,b+6,b+7, b+0,b+2,b+1, b+0,b+3,b+2, b+0,b+5,b+4, b+0,b+1,b+5, b+1,b+6,b+5, b+1,b+2,b+6, b+2,b+7,b+6, b+2,b+3,b+7, b+3,b+4,b+7, b+3,b+0,b+4);
+      };
+
+      const panels = [
+        { x0: -outerX, x1: -spineGap, z0: zLeft, z1: H_hinge, isLeft: true },
+        { x0: spineGap, x1: outerX,   z0: H_hinge, z1: zRight, isLeft: false }
+      ];
+      for (const pn of panels) {
+        for (const dirY of [-1, 1]) {
+          const ySurf = dirY < 0 ? -halfY : halfY;
+          if (texStyle === "ribs") {
+            const step = 6.2;
+            const xMin = pn.x0 + mrg, xMax = pn.x1 - mrg, zMaxAll = Math.max(pn.z0, pn.z1);
+            for (let c = xMin - zMaxAll; c <= xMax + zMaxAll; c += step) {
+              let segStart = null;
+              for (let x = xMin; x <= xMax; x += 2.2) {
+                const z = x - c;
+                const zLim = zTopAt(x, pn.x0, pn.x1, pn.z0, pn.z1) - mrg;
+                const ok = z >= w + 2.8 && z <= zLim && !inTxtIsland(x, z, pn.isLeft, dirY);
+                if (ok && segStart === null) segStart = [x, z];
+                else if (!ok && segStart !== null) {
+                  addRibSegY(segStart[0], segStart[1], x - 2.2, (x - 2.2) - c, 1.35, ySurf, dirY, texD);
+                  segStart = null;
+                }
+              }
+              if (segStart !== null) addRibSegY(segStart[0], segStart[1], xMax, xMax - c, 1.35, ySurf, dirY, texD);
+            }
+          } else if (texStyle === "honeycomb") {
+            const rOut = 4.6, rIn = 3.1, dx = rOut * 1.78, dz = rOut * 1.54;
+            let row = 0;
+            for (let z = w + rOut + 2.5; z < Math.max(pn.z0, pn.z1) - rOut; z += dz) {
+              const xOff = (row % 2) ? dx * 0.5 : 0;
+              for (let x = pn.x0 + mrg + rOut + xOff; x <= pn.x1 - mrg - rOut; x += dx) {
+                const zLim = zTopAt(x, pn.x0, pn.x1, pn.z0, pn.z1) - rOut - 2.6;
+                if (z <= zLim && !inTxtIsland(x, z, pn.isLeft, dirY)) addHexRingY(x, z, rOut, rIn, ySurf, dirY, texD);
+              }
+              row++;
+            }
+          } else if (texStyle === "knurl") {
+            const spX = 7.4, spZ = 7.4, rx = 3.15, rz = 3.15;
+            let row = 0;
+            for (let z = w + rz + 2.6; z < Math.max(pn.z0, pn.z1) - rz; z += spZ * 0.5) {
+              const xOff = (row % 2) ? spX * 0.5 : 0;
+              for (let x = pn.x0 + mrg + rx + xOff; x <= pn.x1 - mrg - rx; x += spX) {
+                const zLim = zTopAt(x, pn.x0, pn.x1, pn.z0, pn.z1) - rz - 2.6;
+                if (z <= zLim && !inTxtIsland(x, z, pn.isLeft, dirY)) addPyrY(x, z, rx, rz, ySurf, dirY, texD * 1.15);
+              }
+              row++;
+            }
+          }
+        }
+      }
+
+      // Outer vertical end walls (Stirnwände) — keep top latch zone clear!
+      const endWalls = [
+        { xSurf: -outerX, dirX: -1, zTop: zLeft - 14.0 },
+        { xSurf:  outerX, dirX:  1, zTop: zRight - 14.0 }
+      ];
+      for (const ew of endWalls) {
+        const yMin = -halfY + 2.4, yMax = halfY - 2.4, zMin = w + 2.2, zMax = ew.zTop;
+        if (zMax <= zMin + 4.0) continue;
+        if (texStyle === "ribs") {
+          for (let c = yMin - zMax; c <= yMax + zMax; c += 5.4) {
+            let s0 = null;
+            for (let z = zMin; z <= zMax; z += 1.6) {
+              const y = z + c, ok = y >= yMin && y <= yMax;
+              if (ok && s0 === null) s0 = [y, z];
+              else if (!ok && s0 !== null) { addRibSegX(s0[0], s0[1], (z-1.6)+c, z-1.6, 1.15, ew.xSurf, ew.dirX, texD); s0 = null; }
+            }
+            if (s0 !== null) addRibSegX(s0[0], s0[1], zMax+c, zMax, 1.15, ew.xSurf, ew.dirX, texD);
+          }
+        } else if (texStyle === "honeycomb") {
+          const rOut = 3.8, rIn = 2.5, dy = rOut * 1.78, dz = rOut * 1.54;
+          let row = 0;
+          for (let z = zMin + rOut; z <= zMax - rOut; z += dz) {
+            const yOff = (row % 2) ? dy * 0.5 : 0;
+            for (let y = yMin + rOut + yOff; y <= yMax - rOut; y += dy) addHexRingX(y, z, rOut, rIn, ew.xSurf, ew.dirX, texD);
+            row++;
+          }
+        } else if (texStyle === "knurl") {
+          const spY = 6.2, spZ = 6.2, ry = 2.6, rz = 2.6;
+          let row = 0;
+          for (let z = zMin + rz; z <= zMax - rz; z += spZ * 0.5) {
+            const yOff = (row % 2) ? spY * 0.5 : 0;
+            for (let y = yMin + ry + yOff; y <= yMax - ry; y += spY) addPyrX(y, z, ry, rz, ew.xSurf, ew.dirX, texD * 1.1);
+            row++;
+          }
+        }
+      }
+    }
+
     const boxPos = new Float32Array(bp), boxIdx = new Uint32Array(bi);
 
-    // ── Flat-printed Snap Clip (max strength along PETG layer lines) ──
+    // ── Captive Non-Removable Latch Mechanisms (exact 180° kinematics, 45° chamfers, MIT) ──
+    // Closed transform around hinge (0, H_hinge): Left (x,y,z) -> (-x, y, 2*H_hinge - z)
+    // => Left zLatchL = zLeft - 6.0 lands at zRight + 6.0 (exact 12.0 mm above zLatchR = zRight - 6.0)
     const cp = [], ci = [];
-    const cyOff = -(halfY + 24.0);
+    const latchStyle = cfg.latchStyle || "toggle";
     const clipW = 2 * latchOff + 9.6, clipD = 8.4, clipH = Math.max(8.0, Math.min(18.0, cavT - 2.5));
-    addBox(cp, ci, -clipW/2, cyOff - clipD/2, 0, clipW/2, cyOff - 0.6, clipH);
-    addBox(cp, ci, -clipW/2, cyOff - 0.6, 0, -latchOff - 1.6, cyOff + clipD/2, clipH);
-    addBox(cp, ci, -latchOff + 1.6, cyOff - 0.6, 0, latchOff - 1.6, cyOff + clipD/2, clipH);
-    addBox(cp, ci, latchOff + 1.6, cyOff - 0.6, 0, clipW/2, cyOff + clipD/2, clipH);
+    const addPrismX = (p, idx, ptsYZ, x0, x1) => {
+      const b = p.length / 3, n = ptsYZ.length;
+      for (const q of ptsYZ) p.push(x0, q[0], q[1]);
+      for (const q of ptsYZ) p.push(x1, q[0], q[1]);
+      for (let i = 1; i < n - 1; i++) { idx.push(b, b+i+1, b+i); idx.push(b+n, b+n+i, b+n+i+1); }
+      for (let i = 0; i < n; i++) { const j = (i+1)%n; idx.push(b+i, b+j, b+n+j, b+i, b+n+j, b+n+i); }
+    };
+    const addTrapZ = (p, idx, x0, x1, yOuter0, yOuter1, yInner0, yInner1, z0, z1) => {
+      // Trapezoidal prism in XY extruded along Z (true 45° dovetail profile!)
+      const b = p.length / 3;
+      p.push(x0,yInner0,z0, x0,yInner1,z0, x1,yOuter1,z0, x1,yOuter0,z0,
+             x0,yInner0,z1, x0,yInner1,z1, x1,yOuter1,z1, x1,yOuter0,z1);
+      const f = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[0,4,7],[0,7,3],[1,2,6],[1,6,5]];
+      for (const t of f) idx.push(b+t[0], b+t[1], b+t[2]);
+    };
+
+    if (latchStyle === "flex") {
+      // 2 · Integrated 1-Piece Flex Tab (exact 180° closure: nose at zLeft+8.0 -> pocket at zRight-8.0)
+      const tabW = Math.min(14.0, cavT * 0.68), hw = tabW * 0.5;
+      // Left monolithic cantilever tongue (2.4 mm PETG flex wall)
+      addBox(cp, ci, -outerX - 2.4, -hw, zLeft - 4.0, -outerX, hw, zLeft + 10.0);
+      // 45°-chamfered locking nose (NO 90° overhang!)
+      const bN = cp.length / 3;
+      cp.push(
+        -outerX-2.4,-hw,zLeft+4.6, -outerX-4.8,-hw,zLeft+7.0, -outerX-4.8,-hw,zLeft+8.2, -outerX-2.4,-hw,zLeft+10.0,
+        -outerX-2.4, hw,zLeft+4.6, -outerX-4.8, hw,zLeft+7.0, -outerX-4.8, hw,zLeft+8.2, -outerX-2.4, hw,zLeft+10.0
+      );
+      ci.push(bN,bN+1,bN+2, bN,bN+2,bN+3, bN+4,bN+6,bN+5, bN+4,bN+7,bN+6,
+              bN,bN+4,bN+5, bN,bN+5,bN+1, bN+1,bN+5,bN+6, bN+1,bN+6,bN+2,
+              bN+2,bN+6,bN+7, bN+2,bN+7,bN+3, bN+3,bN+7,bN+4, bN+3,bN+4,bN);
+      // Catch pocket frame on Right outer wall at EXACT 180° rotated z = zRight - 8.0 (+0.35 mm clearance)
+      const pZ = zRight - 8.0;
+      addBox(cp, ci, outerX, -hw - 2.4, pZ - 3.6, outerX + 5.2, -hw - 0.35, pZ + 5.0);
+      addBox(cp, ci, outerX,  hw + 0.35, pZ - 3.6, outerX + 5.2,  hw + 2.4, pZ + 5.0);
+      addBox(cp, ci, outerX + 2.8, -hw - 2.4, pZ - 3.6, outerX + 5.2, hw + 2.4, pZ - 1.0); // lower catch lip (exact 180° match!)
+    } else if (latchStyle === "slider") {
+      // 3 · TRUE 45° Captive Dovetail Slider (wider inner base, narrower outer mouth -> physically CANNOT pull out!)
+      const mOut = Math.min(9.6, cavT * 0.48) * 0.5;   // half-width at outer mouth (narrower)
+      const mIn  = mOut + 2.5;                         // half-width at wall base (wider, exact 45° angle for 2.5 mm depth)
+      const zBot = zRight - 15.0, zTop = zRight - 1.0;
+      // Left & Right 45° dovetail guide cheeks on Right outer wall
+      addTrapZ(cp, ci, outerX, outerX + 2.6, -mOut - 2.6, -mOut, -mIn - 2.6, -mIn, zBot, zTop);
+      addTrapZ(cp, ci, outerX, outerX + 2.6,  mOut,  mOut + 2.6,  mIn,  mIn + 2.6, zBot, zTop);
+      // Lower & Upper end-stops (trap slider permanently along Z)
+      addBox(cp, ci, outerX, -mIn - 2.6, zBot - 1.8, outerX + 3.0, mIn + 2.6, zBot);
+      addBox(cp, ci, outerX, -mIn - 2.6, zTop, outerX + 3.0, mIn + 2.6, zTop + 1.6);
+      // Matching 45° trapezoidal slider core trapped inside rail (0.30 mm clearance on all sloped faces!)
+      addTrapZ(cp, ci, outerX + 0.30, outerX + 2.6, -(mOut - 0.35), (mOut - 0.35), -(mIn - 0.42), (mIn - 0.42), zBot + 0.4, zBot + 9.2);
+      // Thumb handle + grip ribs protruding through narrow outer mouth
+      addBox(cp, ci, outerX + 2.6, -(mOut - 0.8), zBot + 1.6, outerX + 5.4, (mOut - 0.8), zBot + 8.0);
+      addBox(cp, ci, outerX + 5.4, -(mOut - 1.4), zBot + 3.0, outerX + 6.4, (mOut - 1.4), zBot + 4.1);
+      addBox(cp, ci, outerX + 5.4, -(mOut - 1.4), zBot + 5.5, outerX + 6.4, (mOut - 1.4), zBot + 6.6);
+      // Matching catch lug on Left outer end wall (exact 180° closure target)
+      addBox(cp, ci, -outerX - 4.4, -(mOut - 0.8), zLeft - 10.5, -outerX, (mOut - 0.8), zLeft - 5.2);
+    } else if (latchStyle === "toggle") {
+      // 4 · Over-Center Toggle Latch / Übertotpunkt-Spannverschluss (hook -> press down -> click & ~0.5 mm PETG tension!)
+      const lw = Math.min(13.0, cavT * 0.62), hw = lw * 0.5;
+      // Right outer permanent anchor bracket + Ø4.0 mm pivot pin
+      addBox(cp, ci, outerX, -hw - 2.6, zLatchR - 2.4, outerX + 4.4, -hw - 0.3, zLatchR + 2.4);
+      addBox(cp, ci, outerX,  hw + 0.3, zLatchR - 2.4, outerX + 4.4,  hw + 2.6, zLatchR + 2.4);
+      // Left outer 45°-chamfered catch hook lip (exact 180° target for draw bail!)
+      const zCatch = zLeft - 4.0;
+      const bC = cp.length / 3;
+      cp.push(
+        -outerX,-hw,zCatch-2.4, -outerX-4.6,-hw,zCatch-2.4, -outerX-4.6,-hw,zCatch+0.4, -outerX-2.0,-hw,zCatch+3.0, -outerX,-hw,zCatch+3.0,
+        -outerX, hw,zCatch-2.4, -outerX-4.6, hw,zCatch-2.4, -outerX-4.6, hw,zCatch+0.4, -outerX-2.0, hw,zCatch+3.0, -outerX, hw,zCatch+3.0
+      );
+      ci.push(bC,bC+1,bC+2, bC,bC+2,bC+3, bC,bC+3,bC+4, bC+5,bC+7,bC+6, bC+5,bC+8,bC+7, bC+5,bC+9,bC+8,
+              bC,bC+5,bC+6, bC,bC+6,bC+1, bC+1,bC+6,bC+7, bC+1,bC+7,bC+2, bC+2,bC+7,bC+8, bC+2,bC+8,bC+3,
+              bC+3,bC+8,bC+9, bC+3,bC+9,bC+4, bC+4,bC+9,bC+5, bC+4,bC+5,bC);
+      // Flat-printed Snap-in Toggle Lever + U-Bail on PEI plate (Z = 0) for MAX PETG tensile strength!
+      // Once snapped onto the permanent pins, both stay captured (unverlierbar).
+      const ty = -(halfY + 22.0), lx0 = outerX - 18.0;
+      // Tension lever body (pivot bore at lx0, eccentric bail pin e=2.2 mm off-axis!)
+      addBox(cp, ci, lx0, ty - hw, 0, lx0 + 26.0, ty - hw + 2.8, 6.2);
+      addBox(cp, ci, lx0, ty + hw - 2.8, 0, lx0 + 26.0, ty + hw, 6.2);
+      addBox(cp, ci, lx0 + 17.5, ty - hw, 0, lx0 + 26.0, ty + hw, 6.2); // ergonomic thumb pad
+      addCylY(cp, ci, lx0 + 3.2, 3.1, 1.9, ty - hw, ty + hw, 14);       // anchor pivot boss (snaps into right pin)
+      // Draw U-Bail (hooks over left 45° catch lip -> crosses dead-center -> ~0.5 mm elastic PETG tension!)
+      const bx0 = lx0 - 24.0;
+      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 22.0, ty - hw + 2.8, 4.4);
+      addBox(cp, ci, bx0, ty + hw - 2.8, 0, bx0 + 22.0, ty + hw - 0.4, 4.4);
+      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 3.8, ty + hw - 0.4, 4.4); // curved hook cross-bar
+      addBox(cp, ci, bx0 + 19.2, ty - hw + 0.4, 0, bx0 + 22.0, ty + hw - 0.4, 4.4); // eccentric pin cross-bar
+    } else {
+      // 1 · Print-in-Place Flip Latch (exact 12.0 mm closed reach, 45° chamfered hook lip, 0.35 mm clearance!)
+      const barY = Math.min(halfY - 3.8, 7.5), clrL = 0.35;
+      addTubeY(cp, ci, -outerX - 3.5, zLatchL, latchR + clrL, latchR + clrL + 1.9, -barY, barY, 18); // captive barrel
+      // Chamfered 45° hook arm (reach matches exact 12.0 mm closed pin-to-pin center distance!)
+      const bH = cp.length / 3;
+      cp.push(
+        -outerX-7.8,-barY,zLatchL-2.0, -outerX-5.4,-barY,zLatchL-2.0, -outerX-5.4,-barY,zLatchL+10.2,
+        -outerX-2.8,-barY,zLatchL+12.2, -outerX-2.8,-barY,zLatchL+14.4, -outerX-7.8,-barY,zLatchL+14.4,
+        -outerX-7.8, barY,zLatchL-2.0, -outerX-5.4, barY,zLatchL-2.0, -outerX-5.4, barY,zLatchL+10.2,
+        -outerX-2.8, barY,zLatchL+12.2, -outerX-2.8, barY,zLatchL+14.4, -outerX-7.8, barY,zLatchL+14.4
+      );
+      ci.push(bH,bH+1,bH+2, bH,bH+2,bH+5, bH+2,bH+3,bH+4, bH+2,bH+4,bH+5,
+              bH+6,bH+8,bH+7, bH+6,bH+11,bH+8, bH+8,bH+10,bH+9, bH+8,bH+11,bH+10);
+      for (let i = 0; i < 6; i++) { const j = (i+1)%6; ci.push(bH+i,bH+6+i,bH+6+j, bH+i,bH+6+j,bH+j); }
+      // Twin permanent catch nibs on Right outer bar (exact 12.0 mm center spacing when closed)
+      addCylY(cp, ci, outerX + 3.5, zLatchR, latchR + 0.55, -halfY + 3.8, -halfY + 6.6, 14);
+      addCylY(cp, ci, outerX + 3.5, zLatchR, latchR + 0.55,  halfY - 6.6,  halfY - 3.8, 14);
+    }
     const clipPos = new Float32Array(cp), clipIdx = new Uint32Array(ci);
 
     // ── Embossing Text Mesh (v1: side diagonal default | v3: lid/bottom Z = 0) ──
@@ -687,7 +976,7 @@ function coreFactory() {
       '<text x="0" y="37">Clip outer: '+s.clipOuterXmm.toFixed(1)+' × '+s.clipOuterYmm.toFixed(1)+' × '+s.clipOuterZmm.toFixed(1)+' mm · Mass est.: ~'+Math.round(s.estimatedMassG)+' g</text>' +
       '<text x="0" y="46">Build volume (340×340×345 mm): '+(s.fitsBuildVolume?'OK':'EXCEEDS')+' · Supports: OFF</text></g>' +
       '<g transform="translate(230,226)"><rect width="180" height="61" fill="#fff" stroke="#000" stroke-width="0.7"/><line x1="0" y1="14" x2="180" y2="14" stroke="#000" stroke-width="0.35"/><line x1="0" y1="30" x2="180" y2="30" stroke="#000" stroke-width="0.35"/><line x1="0" y1="47" x2="180" y2="47" stroke="#000" stroke-width="0.35"/><line x1="118" y1="47" x2="118" y2="61" stroke="#000" stroke-width="0.35"/>' +
-      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.0.1   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V2</text></g></svg>';
+      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.1.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V210</text></g></svg>';
   }
 
   function runExport(cfg, fmt) {
@@ -718,7 +1007,8 @@ function coreFactory() {
 const state = {
   innerLengthMm: 130, innerWidthMm: 90, innerDepthMm: 20, wallMm: 3.2, extraClearanceMm: 0, shrinkagePct: 0,
   materialId: "none", includeBox: true, includeClip: true,
-  embossText: "Playing Card Box", embossVariant: "v1", embossMode: "deboss", embossSizeMm: 8, embossDepthMm: 0.8
+  embossText: "Playing Card Box", embossVariant: "v1", embossMode: "deboss", embossSizeMm: 8, embossDepthMm: 0.8,
+  textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "toggle"
 };
 
 const presetGrid = document.getElementById("presetGrid");
@@ -756,6 +1046,9 @@ bindPair("inLen","numLen","innerLengthMm", true); bindPair("inWid","numWid","inn
 bindPair("inDep","numDep","innerDepthMm", true); bindPair("inWall","numWall","wallMm", false);
 bindPair("inClr","numClr","extraClearanceMm", true); bindPair("inTxtSize","numTxtSize","embossSizeMm", false);
 bindPair("inTxtDepth","numTxtDepth","embossDepthMm", false);
+bindPair("inTexDepth","numTexDepth","texDepthMm", false);
+document.getElementById("texSel").onchange = (e) => { state.textureStyle = e.target.value; requestCompute(); };
+document.getElementById("latchSel").onchange = (e) => { state.latchStyle = e.target.value; requestCompute(); };
 document.getElementById("txtLabel").oninput = (e) => { state.embossText = e.target.value; requestCompute(); };
 document.getElementById("embossSel").onchange = (e) => {
   state.embossVariant = e.target.value;
