@@ -1,0 +1,20 @@
+target/
+node_modules/
+dist/
+dist-ssr/
+*.local
+src-tauri/target/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & Backups
+*.log
+*.bak
+*.old
+
+# Local Databases
+*.sqlite
+*.db
+*.dump

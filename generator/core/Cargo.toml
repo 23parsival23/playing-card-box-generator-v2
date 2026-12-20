@@ -1,0 +1,17 @@
+[package]
+name = "cardbox-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Deterministischer Geometrie- und Exportkern fuer die Playing Card Box (Original-Mesh-Skalierung)"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+# Keine UI-, DOM- oder Netzwerk-Abhaengigkeiten.
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1

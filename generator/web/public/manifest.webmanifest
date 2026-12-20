@@ -1,0 +1,9 @@
+{
+  "name": "Playing Card Box Konfigurator",
+  "short_name": "CardBox Gen",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#f59e0b",
+  "description": "100 % Offline-Konfigurator fuer die skalierte Original-Spielkartenbox (STL / 3MF / SVG)"
+}

@@ -1,0 +1,16 @@
+[package]
+name = "cardbox-core-wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cardbox-core = { path = "../core" }
+wasm-bindgen = "0.2.95"
+
+[profile.release]
+lto = true
+opt-level = 3

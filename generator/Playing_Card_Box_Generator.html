@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light-hc">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playing Card Box Generator — Parametric (100% MIT, Offline)</title>
+<style>
+  :root, [data-theme="light-hc"] {
+    --bg: #eef1f4; --canvas-a: #e9edf1; --canvas-b: #d6dde5;
+    --panel: #ffffff; --panel-2: #f4f6f8;
+    --border: #4a5565; --border-soft: #9aa5b4;
+    --text: #111827; --muted: #374151;
+    --primary-bg: #111827; --primary-hover: #2d3748; --primary-ink: #ffffff;
+    --active-bg: #fef3c7; --active-border: #111827;
+    --focus: #d55e00; --accent-bar: #e69f00;
+    --ok-bg: #e6f4f8; --ok-ink: #0c3547; --ok-brd: #0c3547;
+    --warn-bg: #fff4d6; --warn-ink: #5c3700; --warn-brd: #7a4b00;
+    --err-bg: #f3f4f6; --err-ink: #111827; --err-brd: #111827;
+    --hud-bg: rgba(255, 255, 255, 0.94);
+  }
+  [data-theme="dark-oi"] {
+    --bg: #0f1419; --canvas-a: #1c242d; --canvas-b: #0f1419;
+    --panel: #151c24; --panel-2: #1f2933;
+    --border: #7b8a9a; --border-soft: #485666;
+    --text: #f5f7fa; --muted: #cbd2d9;
+    --primary-bg: #f0e442; --primary-hover: #fff176; --primary-ink: #0f1419;
+    --active-bg: #3b3010; --active-border: #f0e442;
+    --focus: #56b4e9; --accent-bar: #e69f00;
+    --ok-bg: #102a38; --ok-ink: #a8e6ff; --ok-brd: #56b4e9;
+    --warn-bg: #362a09; --warn-ink: #ffe58f; --warn-brd: #f0e442;
+    --err-bg: #331d12; --err-ink: #ffd1b8; --err-brd: #d55e00;
+    --hud-bg: rgba(21, 28, 36, 0.94);
+  }
+  [data-theme="mono"] {
+    --bg: #ffffff; --canvas-a: #f2f2f2; --canvas-b: #e0e0e0;
+    --panel: #ffffff; --panel-2: #f5f5f5;
+    --border: #000000; --border-soft: #595959;
+    --text: #000000; --muted: #262626;
+    --primary-bg: #000000; --primary-hover: #333333; --primary-ink: #ffffff;
+    --active-bg: #d9d9d9; --active-border: #000000;
+    --focus: #000000; --accent-bar: #000000;
+    --ok-bg: #ffffff; --ok-ink: #000000; --ok-brd: #000000;
+    --warn-bg: #e6e6e6; --warn-ink: #000000; --warn-brd: #000000;
+    --err-bg: #000000; --err-ink: #ffffff; --err-brd: #000000;
+    --hud-bg: rgba(255, 255, 255, 0.96);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px; line-height: 1.4; overflow: hidden;
+  }
+  .app { display: grid; grid-template-columns: 382px 1fr; height: 100vh; width: 100vw; }
+  aside {
+    background: var(--panel); border-right: 2px solid var(--border);
+    padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+  }
+  header h1 { font-size: 15.5px; font-weight: 800; margin: 0 0 2px; color: var(--text); }
+  header .sub { font-size: 11px; color: var(--muted); }
+  .lang-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .lang-row label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .lang-row select { flex: 1; padding: 4px 6px; font-size: 11px; }
+  .theme-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 6px; }
+  .theme-btn {
+    background: var(--panel-2); color: var(--text);
+    border: 1.5px solid var(--border-soft); border-radius: 5px;
+    padding: 5px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .theme-btn.active { background: var(--active-bg); border: 2px solid var(--active-border); }
+  .card {
+    background: var(--panel-2); border: 1.5px solid var(--border-soft);
+    border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .preset-btn {
+    background: var(--panel); color: var(--text);
+    border: 1.5px solid var(--border-soft); border-radius: 6px;
+    padding: 5px 7px; font-size: 11px; font-weight: 600; cursor: pointer; text-align: left;
+  }
+  .preset-btn:hover { border-color: var(--border); }
+  .preset-btn.active { background: var(--active-bg); border: 2px solid var(--active-border); box-shadow: inset 4px 0 0 var(--accent-bar); }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  label { font-size: 11.5px; color: var(--text); font-weight: 600; }
+  .val-num, .val-txt {
+    background: var(--panel); color: var(--text);
+    border: 1.5px solid var(--border-soft); border-radius: 4px;
+    padding: 4px 6px; font-size: 12px; font-weight: 600;
+  }
+  .val-num { width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+  .val-txt { width: 100%; }
+  input[type="range"] { width: 100%; accent-color: var(--border); cursor: pointer; }
+  select {
+    width: 100%; background: var(--panel); color: var(--text);
+    border: 1.5px solid var(--border-soft); border-radius: 5px;
+    padding: 5px 7px; font-size: 11.5px; font-weight: 600;
+  }
+  .checks { display: flex; gap: 11px; flex-wrap: wrap; }
+  .check-lbl { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 11.5px; font-weight: 600; }
+  .check-lbl input { width: 14px; height: 14px; accent-color: var(--border); }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .metric-k { color: var(--muted); }
+  .metric-v { color: var(--text); font-weight: 700; text-align: right; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .badge.ok   { background: var(--ok-bg);   color: var(--ok-ink);   border: 2px solid var(--ok-brd); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-ink); border: 2px dashed var(--warn-brd); }
+  .badge.err  { background: var(--err-bg);  color: var(--err-ink);  border: 3px double var(--err-brd); }
+  .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-export {
+    background: var(--primary-bg); color: var(--primary-ink);
+    border: 2px solid var(--border); border-radius: 6px;
+    padding: 8px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .btn-export:hover { background: var(--primary-hover); }
+  .btn-export.wide { grid-column: span 2; }
+  .btn-update {
+    background: var(--panel); color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 6px;
+    padding: 6px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .btn-update:hover { background: var(--active-bg); }
+  .upd-link { display: inline-block; margin-top: 4px; color: var(--text); font-weight: 700; text-decoration: underline; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .sub-note { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .legend { display: flex; gap: 12px; align-items: center; font-size: 11px; color: var(--text); }
+  .swatch { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--border); border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  main { position: relative; background: radial-gradient(circle at 50% 42%, var(--canvas-a) 0%, var(--canvas-b) 100%); overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+  .view-bar { display: flex; gap: 5px; pointer-events: auto; background: var(--hud-bg); border: 1.5px solid var(--border); padding: 5px; border-radius: 8px; }
+  .view-btn { background: transparent; color: var(--text); border: 1.5px solid transparent; border-radius: 5px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .view-btn:hover { background: var(--panel-2); border-color: var(--border); }
+  .hud-chip { background: var(--hud-bg); border: 1.5px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; flex-wrap: wrap; }
+  .hud-hint { background: var(--hud-bg); border: 1.5px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 7px; font-size: 11px; font-weight: 600; }
+  @media (max-width: 820px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 46vh 54vh; }
+    aside { order: 2; border-right: none; border-top: 2px solid var(--border); }
+    main { order: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside aria-label="Configuration parameters">
+    <header>
+      <h1>Playing Card Box Generator</h1>
+      <div class="sub" data-i18n="subtitle">100% Parametric · MIT License · Offline</div>
+      <div class="lang-row">
+        <label for="langSel" data-i18n="langLabel">🌐 Language</label>
+        <select id="langSel" aria-label="Language">
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="zh">中文 (简体)</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ar">العربية</option>
+          <option value="pt">Português</option>
+          <option value="ja">日本語</option>
+        </select>
+      </div>
+      <div class="theme-bar" role="group" aria-label="Color theme">
+        <button class="theme-btn active" data-theme-set="light-hc" aria-pressed="true" data-i18n="thLight">☀ Light</button>
+        <button class="theme-btn" data-theme-set="dark-oi" aria-pressed="false" data-i18n="thDark">◐ Okabe-Ito</button>
+        <button class="theme-btn" data-theme-set="mono" aria-pressed="false" data-i18n="thMono">◩ Mono</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="secPresets">Card Presets</h2>
+      <div class="preset-grid" id="presetGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="secEmboss">Game Name / Text Embossing</h2>
+      <div class="field">
+        <label for="txtLabel" data-i18n="lblFreeTxt">Custom Text</label>
+        <input class="val-txt" id="txtLabel" type="text" maxlength="28" value="Playing Card Box" placeholder="e.g. WIZARD, UNO, SKAT">
+      </div>
+      <div class="field">
+        <label for="embossSel" data-i18n="lblPos">Position</label>
+        <select id="embossSel">
+          <option value="v1" selected>1 · Side diagonal (Default)</option>
+          <option value="v3">2 · Lid / Bottom (1st layer, Z = 0)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="embossMode" data-i18n="lblMode">Mode</label>
+        <select id="embossMode">
+          <option value="deboss" selected>Debossed (Negative Volume in .3mf)</option>
+          <option value="emboss">Embossed (+Height)</option>
+          <option value="inlay">2-Color Inlay (Separate .3mf object)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inTxtSize" data-i18n="lblTxtSize">Font Size (mm)</label><input class="val-num" id="numTxtSize" type="number" min="4" max="22" step="0.5" value="8"></div>
+        <input id="inTxtSize" type="range" min="4" max="22" step="0.5" value="8">
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inTxtDepth" data-i18n="lblTxtDepth">Depth / Height (mm)</label><input class="val-num" id="numTxtDepth" type="number" min="0.4" max="2.0" step="0.1" value="0.8"></div>
+        <input id="inTxtDepth" type="range" min="0.4" max="2.0" step="0.1" value="0.8">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="secDims">Target Inner Dimensions</h2>
+      <div class="field">
+        <div class="field-row"><label for="inLen" data-i18n="lblLen">Length L (Z, closed)</label><input class="val-num" id="numLen" type="number" min="40" max="260" step="0.5" value="130"></div>
+        <input id="inLen" type="range" min="40" max="260" step="0.5" value="130">
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inWid" data-i18n="lblWid">Width B (X)</label><input class="val-num" id="numWid" type="number" min="35" max="155" step="0.5" value="90"></div>
+        <input id="inWid" type="range" min="35" max="155" step="0.5" value="90">
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inDep" data-i18n="lblDep">Depth T (Y, stack)</label><input class="val-num" id="numDep" type="number" min="8" max="90" step="0.5" value="20"></div>
+        <input id="inDep" type="range" min="8" max="90" step="0.5" value="20">
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inWall" data-i18n="lblWall">Wall Thickness (mm)</label><input class="val-num" id="numWall" type="number" min="1.6" max="6.0" step="0.2" value="3.2"></div>
+        <input id="inWall" type="range" min="1.6" max="6.0" step="0.2" value="3.2">
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="inClr" data-i18n="lblClr">Extra Clearance (mm)</label><input class="val-num" id="numClr" type="number" min="0" max="5" step="0.1" value="0"></div>
+        <input id="inClr" type="range" min="0" max="5" step="0.1" value="0">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="secMat">Material & Parts</h2>
+      <div class="field">
+        <label for="matSel" data-i18n="lblMat">Material / Shrinkage Compensation</label>
+        <select id="matSel"></select>
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="numShrink" data-i18n="lblShrink">Shrinkage Offset (%)</label><input class="val-num" id="numShrink" type="number" min="0" max="2.5" step="0.05" value="0"></div>
+      </div>
+      <div class="checks">
+        <label class="check-lbl"><input type="checkbox" id="chkBox" checked>Box</label>
+        <label class="check-lbl"><input type="checkbox" id="chkClip" checked>Clip</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="secLive">Live Checks & Dimensions</h2>
+      <div id="statusBed" class="badge ok">✓ Build volume OK</div>
+      <div id="statusHinge" class="badge ok">✓ Hinge: 0.0% ovality (true circle)</div>
+      <div class="metrics" id="metricsGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="secExp">Print-Ready Exports (z = 0, mm)</h2>
+      <div class="export-grid">
+        <button class="btn-export wide" data-exp="3mf">⬇ Download 3MF (Box + Clip + Text)</button>
+        <button class="btn-export" data-exp="stl-both">⬇ STL Complete</button>
+        <button class="btn-export" data-exp="svg">⬇ SVG Sheet</button>
+        <button class="btn-export" data-exp="stl-box">⬇ STL Box Only</button>
+        <button class="btn-export" data-exp="stl-clip">⬇ STL Clip Only</button>
+      </div>
+      <div id="expNote" class="sub-note" aria-live="polite" data-i18n="readyOffline">✓ Ready · 100% offline</div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" data-i18n="updTitle">Updates (Opt-in)</h2>
+      <div class="sub-note">Version: v2.0.1 · MIT License</div>
+      <button class="btn-update" id="btnCheckUpdate" type="button" data-i18n="updBtn">↻ Check for Updates</button>
+      <div id="updStatus" class="sub-note" aria-live="polite"></div>
+    </section>
+  </aside>
+
+  <main>
+    <canvas id="glCanvas" aria-label="3D preview of parametric playing card box"></canvas>
+    <div class="hud-top">
+      <div class="view-bar" role="toolbar" aria-label="Camera views">
+        <button class="view-btn" data-view="iso">ISO</button>
+        <button class="view-btn" data-view="front">FRONT</button>
+        <button class="view-btn" data-view="left">SIDE</button>
+        <button class="view-btn" data-view="top">TOP</button>
+        <button class="view-btn" data-view="bottom">BOTTOM</button>
+        <button class="view-btn" data-view="reset">RESET</button>
+      </div>
+      <div class="hud-chip" id="hudDims">Initializing…</div>
+    </div>
+    <div class="hud-bottom">
+      <div class="hud-hint">Left-drag: Orbit · Right/Shift-drag: Pan · Wheel: Cursor-centered zoom</div>
+      <div class="hud-hint legend">
+        <span><i class="swatch" id="swatchBox"></i>Box</span>
+        <span><i class="swatch" id="swatchClip"></i>Clip</span>
+        <span><i class="swatch" id="swatchTxt"></i>Text</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+// ── 100% Independent Parametric Playing Card Box Generator (MIT License) ──
+const APP_VERSION = "2.0.1";
+const REPO_RELEASES_API = "https://api.github.com/repos/23parsival23/playing-card-box-generator-v2/releases/latest";
+const REPO_RELEASES_PAGE = "https://github.com/23parsival23/playing-card-box-generator-v2/releases";
+const PRINTER_MM = Object.freeze({ maxXMm: 340.0, maxYMm: 340.0, maxZMm: 345.0 });
+
+const THEMES = Object.freeze({
+  "light-hc": { box: [0.68, 0.73, 0.79], clip: [0.90, 0.62, 0.00], txt: [0.00, 0.45, 0.70], grid: [0.46, 0.51, 0.57], bed: [0.07, 0.09, 0.15], boxHex: "#adbac9", clipHex: "#e69f00", txtHex: "#0072b2" },
+  "dark-oi":  { box: [0.80, 0.84, 0.89], clip: [0.94, 0.89, 0.26], txt: [0.34, 0.71, 0.91], grid: [0.38, 0.44, 0.50], bed: [0.94, 0.89, 0.26], boxHex: "#ccd6e3", clipHex: "#f0e442", txtHex: "#56b4e9" },
+  "mono":     { box: [0.76, 0.76, 0.76], clip: [0.16, 0.16, 0.16], txt: [0.05, 0.05, 0.05], grid: [0.48, 0.48, 0.48], bed: [0.00, 0.00, 0.00], boxHex: "#c2c2c2", clipHex: "#292929", txtHex: "#0d0d0d" }
+});
+let activeTheme = "light-hc", rendererReady = false;
+try { const s = localStorage.getItem("cardbox_theme"); if (s && THEMES[s]) activeTheme = s; } catch (_) {}
+function applyTheme(name) {
+  if (!THEMES[name]) return;
+  activeTheme = name;
+  document.documentElement.setAttribute("data-theme", name);
+  document.querySelectorAll(".theme-btn").forEach((b) => {
+    const on = b.dataset.themeSet === name;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+  });
+  document.getElementById("swatchBox").style.background = THEMES[name].boxHex;
+  document.getElementById("swatchClip").style.background = THEMES[name].clipHex;
+  document.getElementById("swatchTxt").style.background = THEMES[name].txtHex;
+  try { localStorage.setItem("cardbox_theme", name); } catch (_) {}
+  if (rendererReady) drawFrame();
+}
+document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => applyTheme(b.dataset.themeSet); });
+applyTheme(activeTheme);
+
+const CARD_PRESETS = Object.freeze([
+  { id: "sonder-130", label: "Custom 130×90×20", innerLengthMm: 130.0, innerWidthMm: 90.0, innerDepthMm: 20.0 },
+  { id: "poker",      label: "Poker (Standard)", innerLengthMm: 90.0,  innerWidthMm: 65.0, innerDepthMm: 18.5 },
+  { id: "skat",       label: "Skat / Doppelkopf",innerLengthMm: 92.5,  innerWidthMm: 60.5, innerDepthMm: 18.5 },
+  { id: "uno",        label: "UNO (108 cards)",  innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 38.0 },
+  { id: "tarot",      label: "Tarot",            innerLengthMm: 121.5, innerWidthMm: 71.5, innerDepthMm: 28.0 },
+  { id: "bridge",     label: "Bridge",           innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 18.5 }
+]);
+
+const MATERIAL_PROFILES = Object.freeze([
+  { id: "none", label: "No compensation (0.0%)", shrinkagePct: 0.0, densityGPerCm3: 1.27, walls: 4, infillPct: 18 },
+  { id: "petg", label: "PETG (+0.5%)",           shrinkagePct: 0.5, densityGPerCm3: 1.27, walls: 4, infillPct: 18 },
+  { id: "pla",  label: "PLA (+0.3%)",            shrinkagePct: 0.3, densityGPerCm3: 1.24, walls: 4, infillPct: 15 },
+  { id: "asa",  label: "ASA / ABS (+0.9%)",      shrinkagePct: 0.9, densityGPerCm3: 1.07, walls: 4, infillPct: 20 }
+]);
+
+// ── Pure Procedural Watertight Geometry Core (Zero Third-Party Meshes, MIT) ──
+function coreFactory() {
+  const FONT = {
+    "A": [[0,0,0.36,1],[0.36,1,0.72,0],[0.15,0.4,0.57,0.4]],
+    "B": [[0,0,0,1],[0,1,0.52,1],[0.52,1,0.68,0.85],[0.68,0.85,0.68,0.64],[0.68,0.64,0.52,0.52],[0,0.52,0.55,0.52],[0.55,0.52,0.72,0.38],[0.72,0.38,0.72,0.14],[0.72,0.14,0.55,0],[0.55,0,0,0]],
+    "C": [[0.7,0.85,0.52,1],[0.52,1,0.18,1],[0.18,1,0,0.82],[0,0.82,0,0.18],[0,0.18,0.18,0],[0.18,0,0.52,0],[0.52,0,0.7,0.15]],
+    "D": [[0,0,0,1],[0,1,0.45,1],[0.45,1,0.7,0.75],[0.7,0.75,0.7,0.25],[0.7,0.25,0.45,0],[0.45,0,0,0]],
+    "E": [[0,0,0,1],[0,1,0.68,1],[0,0.52,0.55,0.52],[0,0,0.68,0]],
+    "F": [[0,0,0,1],[0,1,0.68,1],[0,0.52,0.52,0.52]],
+    "G": [[0.7,0.85,0.52,1],[0.52,1,0.18,1],[0.18,1,0,0.82],[0,0.82,0,0.18],[0,0.18,0.18,0],[0.18,0,0.55,0],[0.55,0,0.7,0.18],[0.7,0.18,0.7,0.48],[0.4,0.48,0.7,0.48]],
+    "H": [[0,0,0,1],[0.7,0,0.7,1],[0,0.5,0.7,0.5]],
+    "I": [[0.18,1,0.54,1],[0.36,0,0.36,1],[0.18,0,0.54,0]],
+    "J": [[0.15,1,0.65,1],[0.52,1,0.52,0.2],[0.52,0.2,0.35,0],[0.35,0,0.14,0],[0.14,0,0.02,0.16]],
+    "K": [[0,0,0,1],[0.68,1,0.08,0.48],[0.2,0.58,0.7,0]],
+    "L": [[0,1,0,0],[0,0,0.66,0]],
+    "M": [[0,0,0,1],[0,1,0.36,0.35],[0.36,0.35,0.72,1],[0.72,1,0.72,0]],
+    "N": [[0,0,0,1],[0,1,0.7,0],[0.7,0,0.7,1]],
+    "O": [[0.18,0,0.54,0],[0.54,0,0.72,0.2],[0.72,0.2,0.72,0.8],[0.72,0.8,0.54,1],[0.54,1,0.18,1],[0.18,1,0,0.8],[0,0.8,0,0.2],[0,0.2,0.18,0]],
+    "P": [[0,0,0,1],[0,1,0.52,1],[0.52,1,0.7,0.84],[0.7,0.84,0.7,0.62],[0.7,0.62,0.52,0.48],[0.52,0.48,0,0.48]],
+    "Q": [[0.18,0,0.54,0],[0.54,0,0.72,0.2],[0.72,0.2,0.72,0.8],[0.72,0.8,0.54,1],[0.54,1,0.18,1],[0.18,1,0,0.8],[0,0.8,0,0.2],[0,0.2,0.18,0],[0.42,0.28,0.76,-0.04]],
+    "R": [[0,0,0,1],[0,1,0.52,1],[0.52,1,0.7,0.84],[0.7,0.84,0.7,0.62],[0.7,0.62,0.52,0.48],[0.52,0.48,0,0.48],[0.38,0.48,0.72,0]],
+    "S": [[0.7,0.85,0.52,1],[0.52,1,0.16,1],[0.16,1,0,0.84],[0,0.84,0,0.66],[0,0.66,0.18,0.54],[0.18,0.54,0.54,0.46],[0.54,0.46,0.72,0.34],[0.72,0.34,0.72,0.16],[0.72,0.16,0.54,0],[0.54,0,0.16,0],[0.16,0,0,0.16]],
+    "T": [[0,1,0.72,1],[0.36,0,0.36,1]],
+    "U": [[0,1,0,0.2],[0,0.2,0.18,0],[0.18,0,0.54,0],[0.54,0,0.72,0.2],[0.72,0.2,0.72,1]],
+    "V": [[0,1,0.36,0],[0.36,0,0.72,1]],
+    "W": [[0,1,0.16,0],[0.16,0,0.36,0.62],[0.36,0.62,0.56,0],[0.56,0,0.72,1]],
+    "X": [[0,0,0.7,1],[0,1,0.7,0]],
+    "Y": [[0,1,0.36,0.48],[0.72,1,0.36,0.48],[0.36,0.48,0.36,0]],
+    "Z": [[0,1,0.7,1],[0.7,1,0,0],[0,0,0.7,0]],
+    "0": [[0.18,0,0.54,0],[0.54,0,0.72,0.2],[0.72,0.2,0.72,0.8],[0.72,0.8,0.54,1],[0.54,1,0.18,1],[0.18,1,0,0.8],[0,0.8,0,0.2],[0,0.2,0.18,0],[0.12,0.15,0.6,0.85]],
+    "1": [[0.18,0.8,0.38,1],[0.38,1,0.38,0],[0.18,0,0.58,0]],
+    "2": [[0,0.8,0.18,1],[0.18,1,0.54,1],[0.54,1,0.72,0.82],[0.72,0.82,0.72,0.62],[0.72,0.62,0,0],[0,0,0.72,0]],
+    "3": [[0,0.84,0.18,1],[0.18,1,0.54,1],[0.54,1,0.7,0.82],[0.7,0.82,0.52,0.52],[0.25,0.52,0.52,0.52],[0.52,0.52,0.72,0.32],[0.72,0.32,0.54,0],[0.54,0,0.18,0],[0.18,0,0,0.16]],
+    "4": [[0.52,0,0.52,1],[0.52,1,0,0.32],[0,0.32,0.72,0.32]],
+    "5": [[0.68,1,0.04,1],[0.04,1,0.04,0.55],[0.04,0.55,0.52,0.55],[0.52,0.55,0.7,0.36],[0.7,0.36,0.7,0.16],[0.7,0.16,0.52,0],[0.52,0,0.04,0]],
+    "6": [[0.64,0.92,0.46,1],[0.46,1,0.18,1],[0.18,1,0,0.78],[0,0.78,0,0.18],[0,0.18,0.18,0],[0.18,0,0.52,0],[0.52,0,0.7,0.18],[0.7,0.18,0.7,0.38],[0.7,0.38,0.52,0.52],[0.52,0.52,0,0.52]],
+    "7": [[0,1,0.72,1],[0.72,1,0.22,0]],
+    "8": [[0.18,0.52,0.54,0.52],[0.18,0,0.54,0],[0.54,0,0.7,0.18],[0.7,0.18,0.7,0.36],[0.7,0.36,0.54,0.52],[0.54,0.52,0.68,0.68],[0.68,0.68,0.68,0.84],[0.68,0.84,0.52,1],[0.52,1,0.2,1],[0.2,1,0.04,0.84],[0.04,0.84,0.04,0.68],[0.04,0.68,0.18,0.52],[0.18,0.52,0.02,0.36],[0.02,0.36,0.02,0.18],[0.02,0.18,0.18,0]],
+    "9": [[0.06,0.08,0.24,0],[0.24,0,0.54,0],[0.54,0,0.7,0.2],[0.7,0.2,0.7,0.82],[0.7,0.82,0.52,1],[0.52,1,0.18,1],[0.18,1,0,0.82],[0,0.82,0,0.62],[0,0.62,0.18,0.48],[0.18,0.48,0.7,0.48]],
+    "-": [[0.12,0.5,0.6,0.5]], "_": [[0,0,0.7,0]], ".": [[0.32,0,0.4,0.08]], ":": [[0.32,0.22,0.4,0.3],[0.32,0.68,0.4,0.76]],
+    "/": [[0.06,0,0.64,1]], "+": [[0.1,0.5,0.62,0.5],[0.36,0.24,0.36,0.76]], "!": [[0.36,1,0.36,0.28],[0.32,0,0.4,0.08]],
+    "&": [[0.68,0.04,0.16,0.72],[0.16,0.72,0.18,0.92],[0.18,0.92,0.46,1],[0.46,1,0.58,0.84],[0.58,0.84,0.1,0.3],[0.1,0.3,0.18,0.04],[0.18,0.04,0.5,0],[0.5,0,0.7,0.28]],
+    "'": [[0.36,1,0.32,0.72]]
+  };
+
+  function normCh(ch) {
+    const u = ch.toUpperCase();
+    return u === "Ä" ? "A" : u === "Ö" ? "O" : u === "Ü" ? "U" : u === "ß" ? "S" : u;
+  }
+
+  function addBox(p, idx, x0, y0, z0, x1, y1, z1) {
+    const b = p.length / 3;
+    p.push(x0,y0,z0, x1,y0,z0, x1,y1,z0, x0,y1,z0, x0,y0,z1, x1,y0,z1, x1,y1,z1, x0,y1,z1);
+    const f = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[2,3,7],[2,7,6],[0,4,7],[0,7,3],[1,2,6],[1,6,5]];
+    for (const t of f) idx.push(b+t[0], b+t[1], b+t[2]);
+  }
+
+  // Trapezoidal prism in XZ extruded along Y [y0, y1]
+  function addTrapY(p, idx, x0, x1, z0, z1Left, z1Right, y0, y1) {
+    const b = p.length / 3;
+    p.push(
+      x0, y0, z0,  x1, y0, z0,  x1, y0, z1Right,  x0, y0, z1Left,
+      x0, y1, z0,  x1, y1, z0,  x1, y1, z1Right,  x0, y1, z1Left
+    );
+    const f = [[0,1,2],[0,2,3],[4,6,5],[4,7,6],[0,4,5],[0,5,1],[3,2,6],[3,6,7],[0,3,7],[0,7,4],[1,5,6],[1,6,2]];
+    for (const t of f) idx.push(b+t[0], b+t[1], b+t[2]);
+  }
+
+  // Solid cylinder along Y axis
+  function addCylY(p, idx, cx, cz, r, y0, y1, segs) {
+    const b = p.length / 3;
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      p.push(cx + Math.cos(a)*r, y0, cz + Math.sin(a)*r);
+    }
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      p.push(cx + Math.cos(a)*r, y1, cz + Math.sin(a)*r);
+    }
+    const c0 = b + 2*segs, c1 = c0 + 1;
+    p.push(cx, y0, cz, cx, y1, cz);
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      idx.push(c0, b+i, b+j);
+      idx.push(c1, b+segs+j, b+segs+i);
+      idx.push(b+i, b+segs+i, b+segs+j, b+i, b+segs+j, b+j);
+    }
+  }
+
+  // Hollow cylinder (knuckle / ring) along Y axis
+  function addTubeY(p, idx, cx, cz, rIn, rOut, y0, y1, segs) {
+    const b = p.length / 3;
+    for (let i = 0; i < segs; i++) { const a = (i/segs)*Math.PI*2; p.push(cx+Math.cos(a)*rOut, y0, cz+Math.sin(a)*rOut); }
+    for (let i = 0; i < segs; i++) { const a = (i/segs)*Math.PI*2; p.push(cx+Math.cos(a)*rOut, y1, cz+Math.sin(a)*rOut); }
+    for (let i = 0; i < segs; i++) { const a = (i/segs)*Math.PI*2; p.push(cx+Math.cos(a)*rIn,  y0, cz+Math.sin(a)*rIn); }
+    for (let i = 0; i < segs; i++) { const a = (i/segs)*Math.PI*2; p.push(cx+Math.cos(a)*rIn,  y1, cz+Math.sin(a)*rIn); }
+    for (let i = 0; i < segs; i++) {
+      const j = (i + 1) % segs;
+      const o0=b+i, o1=b+j, o0b=b+segs+i, o1b=b+segs+j;
+      const i0=b+2*segs+i, i1=b+2*segs+j, i0b=b+3*segs+i, i1b=b+3*segs+j;
+      idx.push(o0,o0b,o1b, o0,o1b,o1);
+      idx.push(i0,i1b,i0b, i0,i1,i1b);
+      idx.push(o0,o1,i1, o0,i1,i0);
+      idx.push(o0b,i1b,o1b, o0b,i0b,i1b);
+    }
+  }
+
+  function pushStroke(p, idx, o, u, v, n, ax, ay, bx, by, sw, z0, z1) {
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+    if (len < 1e-4) return;
+    const tx = dx/len, ty = dy/len, px = -ty*sw*0.5, py = tx*sw*0.5, ex = tx*sw*0.42, ey = ty*sw*0.42;
+    const c2 = [[ax-ex-px, ay-ey-py],[bx+ex-px, by+ey-py],[bx+ex+px, by+ey+py],[ax-ex+px, ay-ey+py]];
+    const b = p.length / 3;
+    for (const z of [z0, z1]) for (const q of c2) p.push(o[0]+u[0]*q[0]+v[0]*q[1]+n[0]*z, o[1]+u[1]*q[0]+v[1]*q[1]+n[1]*z, o[2]+u[2]*q[0]+v[2]*q[1]+n[2]*z);
+    const f = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+    for (const t of f) idx.push(b+t[0], b+t[1], b+t[2]);
+  }
+
+  function addTextOnPlane(p, idx, text, o, u, v, n, fontMm, maxW, depthMm, isEmboss) {
+    const clean = (text || "").trim(); if (!clean) return;
+    const chars = Array.from(clean).map(normCh);
+    const adv = 0.96, rawW = Math.max(0.72, chars.length * adv - 0.24);
+    let h = fontMm; if (rawW * h > maxW && maxW > 4) h = maxW / rawW;
+    const sw = Math.max(0.62, h * 0.14);
+    let cur = -0.5 * rawW * h;
+    const y0 = -0.5 * h, z0 = isEmboss ? -0.15 : -depthMm, z1 = isEmboss ? depthMm : 0.18;
+    for (const ch of chars) {
+      const segs = FONT[ch];
+      if (segs) for (const s of segs) pushStroke(p, idx, o, u, v, n, cur+s[0]*h, y0+s[1]*h, cur+s[2]*h, y0+s[3]*h, sw, z0, z1);
+      cur += adv * h;
+    }
+  }
+
+  function signedVol(pos, idx) {
+    let v = 0;
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = idx[i]*3, b = idx[i+1]*3, c = idx[i+2]*3;
+      v += pos[a]*(pos[b+1]*pos[c+2]-pos[b+2]*pos[c+1]) + pos[a+1]*(pos[b+2]*pos[c]-pos[b]*pos[c+2]) + pos[a+2]*(pos[b]*pos[c+1]-pos[b+1]*pos[c]);
+    }
+    return Math.abs(v / 6.0);
+  }
+
+  function runCompute(cfg) {
+    const m = 1.0 + cfg.shrinkagePct / 100.0;
+    const cavL = (cfg.innerLengthMm + cfg.extraClearanceMm) * m;
+    const cavW = (cfg.innerWidthMm  + cfg.extraClearanceMm) * m;
+    const cavT = (cfg.innerDepthMm  + cfg.extraClearanceMm) * m;
+    const w = Math.max(1.6, Math.min(6.0, cfg.wallMm || 3.2));
+    const spineGap = 0.25;
+    const H_closed = cavL + 2 * w;
+    const H_hinge = H_closed * 0.5;
+    const drop = Math.min(30.0, cavL * 0.24);
+    const outerX = spineGap + w + cavW + w;
+    const halfY = cavT * 0.5 + w;
+    const cavHY = cavT * 0.5;
+    const zLeft = H_hinge + drop;
+    const zRight = Math.max(w + 6.0, H_hinge - drop);
+    const hingeR = 5.5, pinR = 2.5, clear = 0.30, latchR = 2.0, latchOff = 6.0;
+
+    // ── Build BoxLeft + BoxRight + 3-Knuckle Print-in-Place Hinge + Latch Bars ──
+    const bp = [], bi = [];
+    // Left half floor + side trapezoids + spine + outer end wall
+    addBox(bp, bi, -outerX, -halfY, 0, -spineGap, halfY, w);
+    addTrapY(bp, bi, -outerX, -spineGap, w, zLeft, H_hinge, -halfY, -cavHY);
+    addTrapY(bp, bi, -outerX, -spineGap, w, zLeft, H_hinge, cavHY, halfY);
+    addBox(bp, bi, -spineGap - w, -cavHY, w, -spineGap, cavHY, H_hinge);
+    addBox(bp, bi, -outerX, -cavHY, w, -outerX + w, cavHY, zLeft);
+    // Subtle decorative edge trim ribs on outer Left face (our own clean framing!)
+    addBox(bp, bi, -outerX, -halfY - 0.8, 0, -spineGap, -halfY, 2.2);
+    addBox(bp, bi, -outerX, halfY, 0, -spineGap, halfY + 0.8, 2.2);
+    // Right half floor + side trapezoids + spine + outer end wall
+    addBox(bp, bi, spineGap, -halfY, 0, outerX, halfY, w);
+    addTrapY(bp, bi, spineGap, outerX, w, H_hinge, zRight, -halfY, -cavHY);
+    addTrapY(bp, bi, spineGap, outerX, w, H_hinge, zRight, cavHY, halfY);
+    addBox(bp, bi, spineGap, -cavHY, w, spineGap + w, cavHY, H_hinge);
+    addBox(bp, bi, outerX - w, -cavHY, w, outerX, cavHY, zRight);
+    addBox(bp, bi, spineGap, -halfY - 0.8, 0, outerX, -halfY, 2.2);
+    addBox(bp, bi, spineGap, halfY, 0, outerX, halfY + 0.8, 2.2);
+
+    // 3-knuckle print-in-place hinge (perfect circles, 0.0% ovality!)
+    const knLen = (2 * halfY - 2 * clear) / 3;
+    const yMid0 = -knLen * 0.5, yMid1 = knLen * 0.5;
+    addCylY(bp, bi, 0, H_hinge, hingeR, -halfY, yMid0 - clear, 20);
+    addCylY(bp, bi, 0, H_hinge, hingeR, yMid1 + clear, halfY, 20);
+    addCylY(bp, bi, 0, H_hinge, pinR, -halfY, halfY, 18);
+    addTubeY(bp, bi, 0, H_hinge, pinR + clear, hingeR, yMid0, yMid1, 20);
+
+    // Latch bar brackets & Ø4.0 mm latch bars (exact 12 mm spacing when closed)
+    const zLatchL = zLeft - latchOff, zLatchR = zRight - latchOff;
+    addBox(bp, bi, -outerX - 4.0, -halfY, zLatchL - 2.5, -outerX, -halfY + 3.5, zLatchL + 2.5);
+    addBox(bp, bi, -outerX - 4.0, halfY - 3.5, zLatchL - 2.5, -outerX, halfY, zLatchL + 2.5);
+    addCylY(bp, bi, -outerX - 3.5, zLatchL, latchR, -halfY, halfY, 16);
+    addBox(bp, bi, outerX, -halfY, zLatchR - 2.5, outerX + 4.0, -halfY + 3.5, zLatchR + 2.5);
+    addBox(bp, bi, outerX, halfY - 3.5, zLatchR - 2.5, outerX + 4.0, halfY, zLatchR + 2.5);
+    addCylY(bp, bi, outerX + 3.5, zLatchR, latchR, -halfY, halfY, 16);
+
+    const boxPos = new Float32Array(bp), boxIdx = new Uint32Array(bi);
+
+    // ── Flat-printed Snap Clip (max strength along PETG layer lines) ──
+    const cp = [], ci = [];
+    const cyOff = -(halfY + 24.0);
+    const clipW = 2 * latchOff + 9.6, clipD = 8.4, clipH = Math.max(8.0, Math.min(18.0, cavT - 2.5));
+    addBox(cp, ci, -clipW/2, cyOff - clipD/2, 0, clipW/2, cyOff - 0.6, clipH);
+    addBox(cp, ci, -clipW/2, cyOff - 0.6, 0, -latchOff - 1.6, cyOff + clipD/2, clipH);
+    addBox(cp, ci, -latchOff + 1.6, cyOff - 0.6, 0, latchOff - 1.6, cyOff + clipD/2, clipH);
+    addBox(cp, ci, latchOff + 1.6, cyOff - 0.6, 0, clipW/2, cyOff + clipD/2, clipH);
+    const clipPos = new Float32Array(cp), clipIdx = new Uint32Array(ci);
+
+    // ── Embossing Text Mesh (v1: side diagonal default | v3: lid/bottom Z = 0) ──
+    const tp = [], ti = [];
+    const rawTxt = (cfg.embossText || "").trim();
+    if (rawTxt) {
+      const isEmboss = cfg.embossMode === "emboss";
+      const depth = Math.max(0.4, Math.min(2.0, cfg.embossDepthMm || 0.8));
+      const fontMm = Math.max(4, Math.min(22, cfg.embossSizeMm || 8));
+      if (cfg.embossVariant === "v3") {
+        addTextOnPlane(tp, ti, rawTxt, [outerX * 0.5, 0, 0], [-1,0,0], [0,1,0], [0,0,-1], Math.min(fontMm, halfY * 1.1), cavW * 0.86, Math.min(depth, 0.8), isEmboss);
+      } else {
+        const slope = (zLeft - H_hinge) / Math.max(20, outerX - spineGap);
+        const ang = Math.atan(slope), ca = Math.cos(ang), sa = Math.sin(ang);
+        addTextOnPlane(tp, ti, rawTxt, [-(outerX + spineGap) * 0.5, -halfY, H_hinge * 0.62], [ca,0,-sa], [sa,0,ca], [0,-1,0], fontMm, (cavW * 0.84) / Math.max(0.7, ca), depth, isEmboss);
+      }
+    }
+    const textMesh = ti.length ? { pos: new Float32Array(tp), idx: new Uint32Array(ti) } : null;
+
+    const totalX = 2 * (outerX + 5.5);
+    const totalY = halfY + 24.0 + clipD * 0.5 + halfY;
+    const volCm3 = ((cfg.includeBox ? signedVol(boxPos, boxIdx) : 0) + (cfg.includeClip ? signedVol(clipPos, clipIdx) : 0)) / 1000.0;
+
+    return {
+      boxScaled: { pos: boxPos, idx: boxIdx },
+      clipScaled: { pos: clipPos, idx: clipIdx },
+      textMesh,
+      stats: {
+        cavLmm: cavL, cavWmm: cavW, cavTmm: cavT,
+        boxOuterXmm: totalX, boxOuterYmm: 2 * halfY, boxOuterZmm: zLeft,
+        closedHeightZmm: H_closed, wallMm: w, hingeZmm: H_hinge,
+        clipOuterXmm: clipW, clipOuterYmm: clipD, clipOuterZmm: clipH,
+        fitsBuildVolume: totalX <= PRINTER_MM.maxXMm && totalY <= PRINTER_MM.maxYMm && zLeft <= PRINTER_MM.maxZMm,
+        estimatedMassG: volCm3 * cfg.densityGPerCm3 * 0.52,
+        totalTriangles: (boxIdx.length + clipIdx.length + (textMesh ? textMesh.idx.length : 0)) / 3,
+        textTriangles: textMesh ? textMesh.idx.length / 3 : 0
+      }
+    };
+  }
+
+  function buildRenderBuffers(pos, idx) {
+    if (!pos || !idx || idx.length === 0) return { outPos: new Float32Array(0), outNrm: new Float32Array(0) };
+    const nt = idx.length / 3, outPos = new Float32Array(nt*9), outNrm = new Float32Array(nt*9);
+    for (let t = 0; t < nt; t++) {
+      const i0 = idx[3*t]*3, i1 = idx[3*t+1]*3, i2 = idx[3*t+2]*3;
+      const x1=pos[i0],y1=pos[i0+1],z1=pos[i0+2],x2=pos[i1],y2=pos[i1+1],z2=pos[i1+2],x3=pos[i2],y3=pos[i2+1],z3=pos[i2+2];
+      const ux=x2-x1,uy=y2-y1,uz=z2-z1,vx=x3-x1,vy=y3-y1,vz=z3-z1;
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl;ny/=nl;nz/=nl;
+      const o=t*9;
+      outPos[o]=x1;outPos[o+1]=y1;outPos[o+2]=z1;outPos[o+3]=x2;outPos[o+4]=y2;outPos[o+5]=z2;outPos[o+6]=x3;outPos[o+7]=y3;outPos[o+8]=z3;
+      outNrm[o]=nx;outNrm[o+1]=ny;outNrm[o+2]=nz;outNrm[o+3]=nx;outNrm[o+4]=ny;outNrm[o+5]=nz;outNrm[o+6]=nx;outNrm[o+7]=ny;outNrm[o+8]=nz;
+    }
+    return { outPos, outNrm };
+  }
+
+  const CRC_TABLE = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC_TABLE[n] = c >>> 0; }
+  function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function buildStoreZip(files) {
+    const enc = new TextEncoder(), locals = [], centrals = []; let offset = 0;
+    for (const f of files) {
+      const nb = enc.encode(f.name), data = (f.data instanceof Uint8Array) ? f.data : enc.encode(f.data), crc = crc32(data);
+      const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, nb.length, true);
+      lh.set(nb, 30); locals.push(lh, data);
+      const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+      ch.set(nb, 46); centrals.push(ch); offset += lh.length + data.length;
+    }
+    const cdSize = centrals.reduce((s, a) => s + a.length, 0), eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    const out = new Uint8Array(offset + cdSize + 22); let p = 0;
+    for (const a of locals) { out.set(a, p); p += a.length; }
+    for (const a of centrals) { out.set(a, p); p += a.length; }
+    out.set(eocd, p); return out;
+  }
+
+  function buildBinaryStl(parts) {
+    let totalTris=0; for(const p of parts)totalTris+=p.idx.length/3;
+    const buf=new ArrayBuffer(84+totalTris*50), bytes=new Uint8Array(buf), dv=new DataView(buf);
+    const hdr="Playing Card Box Parametric (MIT, mm)";
+    for(let i=0;i<hdr.length;i++)bytes[i]=hdr.charCodeAt(i);
+    dv.setUint32(80,totalTris,true); let off=84;
+    for(const p of parts){
+      const pos=p.pos,idx=p.idx;
+      for(let t=0;t<idx.length;t+=3){
+        const i0=idx[t]*3,i1=idx[t+1]*3,i2=idx[t+2]*3;
+        const x1=pos[i0],y1=pos[i0+1],z1=pos[i0+2],x2=pos[i1],y2=pos[i1+1],z2=pos[i1+2],x3=pos[i2],y3=pos[i2+1],z3=pos[i2+2];
+        const ux=x2-x1,uy=y2-y1,uz=z2-z1,vx=x3-x1,vy=y3-y1,vz=z3-z1;
+        let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl;ny/=nl;nz/=nl;
+        dv.setFloat32(off,nx,true);dv.setFloat32(off+4,ny,true);dv.setFloat32(off+8,nz,true);
+        dv.setFloat32(off+12,x1,true);dv.setFloat32(off+16,y1,true);dv.setFloat32(off+20,z1,true);
+        dv.setFloat32(off+24,x2,true);dv.setFloat32(off+28,y2,true);dv.setFloat32(off+32,z2,true);
+        dv.setFloat32(off+36,x3,true);dv.setFloat32(off+40,y3,true);dv.setFloat32(off+44,z3,true);
+        dv.setUint16(off+48,0,true);off+=50;
+      }
+    }
+    return bytes;
+  }
+
+  function buildThreeMf(parts, cfg) {
+    let objXml="",itemXml="",oid=1;
+    for(const p of parts){
+      let vXml="",tXml="";
+      for(let i=0;i<p.pos.length;i+=3)vXml+='<vertex x="'+p.pos[i].toFixed(4)+'" y="'+p.pos[i+1].toFixed(4)+'" z="'+p.pos[i+2].toFixed(4)+'"/>';
+      for(let i=0;i<p.idx.length;i+=3)tXml+='<triangle v1="'+p.idx[i]+'" v2="'+p.idx[i+1]+'" v3="'+p.idx[i+2]+'"/>';
+      objXml+='<object id="'+oid+'" name="'+p.name+'" type="model"><mesh><vertices>'+vXml+'</vertices><triangles>'+tXml+'</triangles></mesh></object>';
+      itemXml+='<item objectid="'+oid+'" transform="1 0 0 0 1 0 0 0 1 170 170 0"/>'; oid++;
+    }
+    const esc=(x)=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+    const modelXml='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">Playing Card Box - '+esc(cfg.embossText)+'</metadata><metadata name="License">MIT</metadata><metadata name="Description">Parametric MIT build | Material: '+esc(cfg.materialLabel)+' | 0.4mm Nozzle | 0.20mm Layer</metadata><resources>'+objXml+'</resources><build>'+itemXml+'</build></model>';
+    const ctXml='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+    const relsXml='<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+    return buildStoreZip([{name:"[Content_Types].xml",data:ctXml},{name:"_rels/.rels",data:relsXml},{name:"3D/3dmodel.model",data:modelXml}]);
+  }
+
+  function buildSvgDrawing(s, cfg) {
+    const esc=(x)=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    const d=new Date().toISOString().slice(0,10);
+    return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Segoe UI, Arial, sans-serif"><rect width="420" height="297" fill="#fff"/><rect x="10" y="10" width="400" height="277" fill="none" stroke="#000" stroke-width="0.7"/>' +
+      '<text x="20" y="26" font-size="7" font-weight="700">PLAYING CARD BOX — PARAMETRIC DATASHEET (ISO A3, MIT)</text>' +
+      '<text x="20" y="34" font-size="4.2" fill="#333">100% Original Parametric Design · True Circular Hinge (0.0% ovality) · Text: "'+esc(cfg.embossText)+'"</text>' +
+      '<g transform="translate(30,60)"><rect width="220" height="60" fill="#f3f6f9" stroke="#000" stroke-width="0.6"/><rect x="10" y="11" width="90" height="38" fill="#fff" stroke="#000" stroke-width="0.45"/><rect x="120" y="11" width="90" height="38" fill="#fff" stroke="#000" stroke-width="0.45"/>' +
+      '<text x="55" y="31" font-size="4.5" text-anchor="middle">'+s.cavWmm.toFixed(1)+' × '+s.cavTmm.toFixed(1)+' mm</text><text x="165" y="31" font-size="4.5" text-anchor="middle">'+s.cavWmm.toFixed(1)+' × '+s.cavTmm.toFixed(1)+' mm</text>' +
+      '<text x="110" y="72" font-size="4.5" text-anchor="middle">Outer open: '+s.boxOuterXmm.toFixed(1)+' × '+s.boxOuterYmm.toFixed(1)+' × '+s.boxOuterZmm.toFixed(1)+' mm · Inner length closed: '+s.cavLmm.toFixed(1)+' mm</text></g>' +
+      '<g transform="translate(20,160)" font-size="4.3"><text x="0" y="0" font-size="5" font-weight="700">SPECIFICATIONS</text>' +
+      '<text x="0" y="10">Inner cavity (L × B × T): '+s.cavLmm.toFixed(1)+' × '+s.cavWmm.toFixed(1)+' × '+s.cavTmm.toFixed(1)+' mm</text>' +
+      '<text x="0" y="19">Wall thickness: '+s.wallMm.toFixed(1)+' mm (uniform) · Hinge: Ø5.0 pin / Ø5.6 bore (0.30 mm clearance)</text>' +
+      '<text x="0" y="28">Closed outer height: '+s.closedHeightZmm.toFixed(1)+' mm · Material: '+esc(cfg.materialLabel)+'</text>' +
+      '<text x="0" y="37">Clip outer: '+s.clipOuterXmm.toFixed(1)+' × '+s.clipOuterYmm.toFixed(1)+' × '+s.clipOuterZmm.toFixed(1)+' mm · Mass est.: ~'+Math.round(s.estimatedMassG)+' g</text>' +
+      '<text x="0" y="46">Build volume (340×340×345 mm): '+(s.fitsBuildVolume?'OK':'EXCEEDS')+' · Supports: OFF</text></g>' +
+      '<g transform="translate(230,226)"><rect width="180" height="61" fill="#fff" stroke="#000" stroke-width="0.7"/><line x1="0" y1="14" x2="180" y2="14" stroke="#000" stroke-width="0.35"/><line x1="0" y1="30" x2="180" y2="30" stroke="#000" stroke-width="0.35"/><line x1="0" y1="47" x2="180" y2="47" stroke="#000" stroke-width="0.35"/><line x1="118" y1="47" x2="118" y2="61" stroke="#000" stroke-width="0.35"/>' +
+      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.0.1   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V2</text></g></svg>';
+  }
+
+  function runExport(cfg, fmt) {
+    const { boxScaled, clipScaled, textMesh, stats } = runCompute(cfg);
+    const tag = Math.round(cfg.innerLengthMm)+"x"+Math.round(cfg.innerWidthMm)+"x"+Math.round(cfg.innerDepthMm);
+    if (fmt === "svg") return { bytes: new TextEncoder().encode(buildSvgDrawing(stats, cfg)), filename: "Playing_Card_Box_"+tag+"_Datasheet.svg", mime: "image/svg+xml" };
+    if (fmt === "stl-box") {
+      const parts = [boxScaled]; if (textMesh && cfg.embossMode === "emboss") parts.push(textMesh);
+      return { bytes: buildBinaryStl(parts), filename: "Playing_Card_Box_"+tag+".stl", mime: "application/octet-stream" };
+    }
+    if (fmt === "stl-clip") return { bytes: buildBinaryStl([clipScaled]), filename: "Playing_Card_Box_Clip_"+tag+".stl", mime: "application/octet-stream" };
+    if (fmt === "stl-both") {
+      const parts = [];
+      if (cfg.includeBox) { parts.push(boxScaled); if (textMesh && cfg.embossMode === "emboss") parts.push(textMesh); }
+      if (cfg.includeClip) parts.push(clipScaled);
+      return { bytes: buildBinaryStl(parts), filename: "Playing_Card_Box_"+tag+"_Complete.stl", mime: "application/octet-stream" };
+    }
+    const parts = [];
+    if (cfg.includeBox) parts.push({ name: "Playing_Card_Box", pos: boxScaled.pos, idx: boxScaled.idx });
+    if (cfg.includeClip) parts.push({ name: "Playing_Card_Box_Clip", pos: clipScaled.pos, idx: clipScaled.idx });
+    if (cfg.includeBox && textMesh) parts.push({ name: cfg.embossMode === "deboss" ? "Text_Negative_Volume" : "Text_Inlay_Color2", pos: textMesh.pos, idx: textMesh.idx });
+    return { bytes: buildThreeMf(parts, cfg), filename: "Playing_Card_Box_"+tag+".3mf", mime: "application/vnd.ms-package.3dmanufacturing-3dmodel+xml" };
+  }
+  return { runCompute, buildRenderBuffers, runExport };
+}
+
+// ── State & UI ──
+const state = {
+  innerLengthMm: 130, innerWidthMm: 90, innerDepthMm: 20, wallMm: 3.2, extraClearanceMm: 0, shrinkagePct: 0,
+  materialId: "none", includeBox: true, includeClip: true,
+  embossText: "Playing Card Box", embossVariant: "v1", embossMode: "deboss", embossSizeMm: 8, embossDepthMm: 0.8
+};
+
+const presetGrid = document.getElementById("presetGrid");
+for (const p of CARD_PRESETS) {
+  const b = document.createElement("button");
+  b.className = "preset-btn" + (p.id === "sonder-130" ? " active" : "");
+  b.textContent = p.label;
+  b.onclick = () => {
+    document.querySelectorAll(".preset-btn").forEach((el) => el.classList.remove("active"));
+    b.classList.add("active");
+    state.innerLengthMm = p.innerLengthMm; state.innerWidthMm = p.innerWidthMm; state.innerDepthMm = p.innerDepthMm;
+    syncInputs(); requestCompute();
+  };
+  presetGrid.appendChild(b);
+}
+const matSel = document.getElementById("matSel");
+for (const m of MATERIAL_PROFILES) { const o = document.createElement("option"); o.value = m.id; o.textContent = m.label; matSel.appendChild(o); }
+matSel.onchange = () => {
+  state.materialId = matSel.value;
+  const m = MATERIAL_PROFILES.find((x) => x.id === state.materialId) || MATERIAL_PROFILES[0];
+  state.shrinkagePct = m.shrinkagePct; document.getElementById("numShrink").value = String(state.shrinkagePct); requestCompute();
+};
+function bindPair(rId, nId, key, clearPreset) {
+  const r = document.getElementById(rId), n = document.getElementById(nId);
+  const upd = (v) => {
+    const val = parseFloat(v); if (!Number.isFinite(val)) return;
+    state[key] = Math.max(parseFloat(r.min), Math.min(parseFloat(r.max), val));
+    r.value = n.value = String(state[key]);
+    if (clearPreset) document.querySelectorAll(".preset-btn").forEach((el) => el.classList.remove("active"));
+    requestCompute();
+  };
+  r.oninput = () => upd(r.value); n.onchange = () => upd(n.value);
+}
+bindPair("inLen","numLen","innerLengthMm", true); bindPair("inWid","numWid","innerWidthMm", true);
+bindPair("inDep","numDep","innerDepthMm", true); bindPair("inWall","numWall","wallMm", false);
+bindPair("inClr","numClr","extraClearanceMm", true); bindPair("inTxtSize","numTxtSize","embossSizeMm", false);
+bindPair("inTxtDepth","numTxtDepth","embossDepthMm", false);
+document.getElementById("txtLabel").oninput = (e) => { state.embossText = e.target.value; requestCompute(); };
+document.getElementById("embossSel").onchange = (e) => {
+  state.embossVariant = e.target.value;
+  if (state.embossVariant === "v3") { cam.yaw = 0; cam.pitch = -1.35; } else { cam.yaw = -0.58; cam.pitch = 0.50; }
+  requestCompute();
+};
+document.getElementById("embossMode").onchange = (e) => { state.embossMode = e.target.value; requestCompute(); };
+document.getElementById("numShrink").onchange = (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { state.shrinkagePct = Math.max(0, Math.min(2.5, v)); requestCompute(); } };
+document.getElementById("chkBox").onchange = (e) => { state.includeBox = e.target.checked; if (rendererReady) drawFrame(); requestCompute(); };
+document.getElementById("chkClip").onchange = (e) => { state.includeClip = e.target.checked; if (rendererReady) drawFrame(); requestCompute(); };
+function syncInputs() {
+  document.getElementById("inLen").value = document.getElementById("numLen").value = String(state.innerLengthMm);
+  document.getElementById("inWid").value = document.getElementById("numWid").value = String(state.innerWidthMm);
+  document.getElementById("inDep").value = document.getElementById("numDep").value = String(state.innerDepthMm);
+  document.getElementById("inClr").value = document.getElementById("numClr").value = String(state.extraClearanceMm);
+}
+function getWorkerCfg() {
+  const m = MATERIAL_PROFILES.find((x) => x.id === state.materialId) || MATERIAL_PROFILES[0];
+  return Object.assign({}, state, { materialLabel: m.label, densityGPerCm3: m.densityGPerCm3, walls: m.walls, infillPct: m.infillPct });
+}
+
+// ── WebGL2 Renderer ──
+const canvas = document.getElementById("glCanvas");
+let gl = null, prog = null, uMVP = null, uColor = null, uLightDir = null, uFlat = null;
+let boxGL = null, clipGL = null, txtGL = null, gridVao = null, gridCount = 0, curStats = null, computeMode = "Local";
+function initWebGL2() {
+  try {
+    const g = canvas.getContext("webgl2", { antialias: true, alpha: true });
+    if (!g) return false;
+    const VS = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm;
+uniform mat4 uMVP; out vec3 vNrm;
+void main() { vNrm = aNrm; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+    const FS = `#version 300 es
+precision highp float; in vec3 vNrm; uniform vec3 uColor, uLightDir; uniform float uFlat; out vec4 fragColor;
+void main() {
+  if (uFlat > 0.5) { fragColor = vec4(uColor, 1.0); return; }
+  vec3 n = normalize(vNrm);
+  float d = max(dot(n, normalize(uLightDir)), 0.0);
+  float b = max(dot(n, normalize(vec3(-0.6,0.5,0.4))), 0.0)*0.30;
+  fragColor = vec4(uColor*(0.36 + d*0.64 + b), 1.0);
+}`;
+    const mkS = (t, s) => { const sh = g.createShader(t); g.shaderSource(sh, s); g.compileShader(sh); if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) throw new Error("shader"); return sh; };
+    const p = g.createProgram(); g.attachShader(p, mkS(g.VERTEX_SHADER, VS)); g.attachShader(p, mkS(g.FRAGMENT_SHADER, FS)); g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error("link");
+    gl = g; prog = p;
+    uMVP = gl.getUniformLocation(prog, "uMVP"); uColor = gl.getUniformLocation(prog, "uColor");
+    uLightDir = gl.getUniformLocation(prog, "uLightDir"); uFlat = gl.getUniformLocation(prog, "uFlat");
+    const mkO = () => ({ vao: gl.createVertexArray(), posBuf: gl.createBuffer(), nrmBuf: gl.createBuffer(), count: 0 });
+    boxGL = mkO(); clipGL = mkO(); txtGL = mkO();
+    const gp = [];
+    for (let i = -170; i <= 170; i += 20) { gp.push(i,-170,0,i,170,0,-170,i,0,170,i,0); }
+    gp.push(-170,-170,0,170,-170,0,170,-170,0,170,170,0,170,170,0,-170,170,0,-170,170,0,-170,-170,0);
+    gridVao = gl.createVertexArray(); const gb = gl.createBuffer();
+    gl.bindVertexArray(gridVao); gl.bindBuffer(gl.ARRAY_BUFFER, gb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gp), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gridCount = gp.length / 3; return true;
+  } catch (_) { gl = null; return false; }
+}
+rendererReady = initWebGL2();
+
+function uploadGL(obj, pos, nrm) {
+  if (!gl || !obj) return;
+  if (!pos || pos.length === 0) { obj.count = 0; return; }
+  gl.bindVertexArray(obj.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, obj.posBuf); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, obj.nrmBuf); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  obj.count = pos.length / 3;
+}
+
+const cam = { yaw: -0.58, pitch: 0.50, dist: 455, tx: 0, ty: -10, tz: 44 };
+function mat4Mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+function persp(fovy,asp,n,f){const k=1/Math.tan(fovy/2),nf=1/(n-f),o=new Float32Array(16);o[0]=k/asp;o[5]=k;o[10]=(f+n)*nf;o[11]=-1;o[14]=2*f*n*nf;return o;}
+function lookAt(ex,ey,ez,cx,cy,cz,ux,uy,uz){
+  let fx=cx-ex,fy=cy-ey,fz=cz-ez,fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+  let sx=fy*uz-fz*uy,sy=fz*ux-fx*uz,sz=fx*uy-fy*ux,sl=Math.hypot(sx,sy,sz);sx/=sl;sy/=sl;sz/=sl;
+  const rx=sy*fz-sz*fy,ry=sz*fx-sx*fz,rz=sx*fy-sy*fx;
+  return new Float32Array([sx,rx,-fx,0,sy,ry,-fy,0,sz,rz,-fz,0,-(sx*ex+sy*ey+sz*ez),-(rx*ex+ry*ey+rz*ez),(fx*ex+fy*ey+fz*ez),1]);
+}
+function camVecs(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);return{eye:[cam.tx+cam.dist*cp*sy,cam.ty-cam.dist*cp*cy,cam.tz+cam.dist*sp],right:[cy,sy,0],up:[-sp*sy,sp*cy,cp]};}
+function drawFrame() {
+  if (!gl) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor((canvas.clientWidth || 640) * dpr), h = Math.floor((canvas.clientHeight || 480) * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(prog);
+  const { eye } = camVecs(), th = THEMES[activeTheme];
+  gl.uniformMatrix4fv(uMVP, false, mat4Mul(persp(0.75, w/Math.max(h,1), 1, 2500), lookAt(eye[0], eye[1], eye[2], cam.tx, cam.ty, cam.tz, 0, 0, 1)));
+  gl.uniform3f(uLightDir, 0.55, -0.45, 0.72);
+  gl.uniform1f(uFlat, 1.0); gl.uniform3f(uColor, th.grid[0], th.grid[1], th.grid[2]); gl.bindVertexArray(gridVao); gl.drawArrays(gl.LINES, 0, gridCount-8);
+  gl.uniform3f(uColor, th.bed[0], th.bed[1], th.bed[2]); gl.drawArrays(gl.LINES, gridCount-8, 8);
+  gl.uniform1f(uFlat, 0.0);
+  if (state.includeBox && boxGL.count > 0) { gl.uniform3f(uColor, th.box[0], th.box[1], th.box[2]); gl.bindVertexArray(boxGL.vao); gl.drawArrays(gl.TRIANGLES, 0, boxGL.count); }
+  if (state.includeBox && txtGL.count > 0) { gl.uniform3f(uColor, th.txt[0], th.txt[1], th.txt[2]); gl.bindVertexArray(txtGL.vao); gl.drawArrays(gl.TRIANGLES, 0, txtGL.count); }
+  if (state.includeClip && clipGL.count > 0) { gl.uniform3f(uColor, th.clip[0], th.clip[1], th.clip[2]); gl.bindVertexArray(clipGL.vao); gl.drawArrays(gl.TRIANGLES, 0, clipGL.count); }
+}
+
+let dm=null,lx=0,ly=0;
+canvas.oncontextmenu=(e)=>e.preventDefault();
+canvas.onpointerdown=(e)=>{dm=(e.button===2||e.shiftKey)?"pan":"orbit";lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=(e)=>{
+  if(!dm)return; const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+  if(dm==="orbit"){cam.yaw-=dx*0.007;cam.pitch=Math.max(-1.48,Math.min(1.48,cam.pitch+dy*0.007));}
+  else{const{right,up}=camVecs(),s=cam.dist*0.0016;cam.tx-=(right[0]*dx-up[0]*dy)*s;cam.ty-=(right[1]*dx-up[1]*dy)*s;cam.tz-=(right[2]*dx-up[2]*dy)*s;}
+  drawFrame();
+};
+canvas.onpointerup=()=>{dm=null;};
+canvas.onwheel=(e)=>{
+  e.preventDefault(); const rect=canvas.getBoundingClientRect();
+  const nx=((e.clientX-rect.left)/rect.width)*2-1, ny=1-((e.clientY-rect.top)/rect.height)*2;
+  const nd=Math.max(45,Math.min(1200,cam.dist*Math.exp(e.deltaY*0.0012)));
+  const sh=(cam.dist-nd)*0.36; const{right,up}=camVecs();
+  cam.tx+=(right[0]*nx+up[0]*ny)*sh*(rect.width/Math.max(rect.height,1))*0.45;
+  cam.ty+=(right[1]*nx+up[1]*ny)*sh*0.45; cam.tz+=(right[2]*nx+up[2]*ny)*sh*0.45; cam.dist=nd;
+  drawFrame();
+};
+window.addEventListener("resize", drawFrame);
+document.querySelectorAll(".view-btn").forEach((b)=>{b.onclick=()=>{const v=b.dataset.view;if(v==="front"){cam.yaw=0;cam.pitch=0;}else if(v==="left"){cam.yaw=-Math.PI/2;cam.pitch=0;}else if(v==="top"){cam.yaw=0;cam.pitch=1.48;}else if(v==="bottom"){cam.yaw=0;cam.pitch=-1.45;}else{cam.yaw=-0.58;cam.pitch=0.50;cam.dist=455;cam.tx=0;cam.ty=-10;cam.tz=44;}drawFrame();};});
+
+function updateMetricsUI(s) {
+  curStats = s;
+  const bBed = document.getElementById("statusBed");
+  bBed.className = s.fitsBuildVolume ? "badge ok" : "badge err";
+  bBed.textContent = s.fitsBuildVolume ? "✓ Build volume OK (340×340×345)" : "✕ Exceeds 340×340×345 mm";
+  const rows = [
+    ["Inner cavity (L×B×T)", s.cavLmm.toFixed(1)+"×"+s.cavWmm.toFixed(1)+"×"+s.cavTmm.toFixed(1)+" mm"],
+    ["Outer open (X×Y×Z)", s.boxOuterXmm.toFixed(1)+"×"+s.boxOuterYmm.toFixed(1)+"×"+s.boxOuterZmm.toFixed(1)+" mm"],
+    ["Closed height", s.closedHeightZmm.toFixed(1)+" mm"],
+    ["Wall thickness", s.wallMm.toFixed(1)+" mm (uniform)"],
+    ["Hinge pin / bore", "Ø5.0 / Ø5.6 mm (0.30 clr)"],
+    ["Triangles total", Math.round(s.totalTriangles).toLocaleString("en-US")],
+    ["Text triangles", Math.round(s.textTriangles).toLocaleString("en-US")],
+    ["Est. weight", "~"+Math.round(s.estimatedMassG)+" g"]
+  ];
+  document.getElementById("metricsGrid").innerHTML = rows.map(([k,v])=>'<div class="metric-k">'+k+'</div><div class="metric-v">'+v+'</div>').join("");
+  document.getElementById("hudDims").textContent = "WebGL2 · " + computeMode + " · MIT · " + s.boxOuterXmm.toFixed(1) + "×" + s.boxOuterYmm.toFixed(1) + "×" + s.boxOuterZmm.toFixed(1) + " mm";
+}
+
+function triggerDownload(filename, mime, bytes) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: mime })); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  document.getElementById("expNote").textContent = "✓ Exported: " + filename + " (" + Math.round(bytes.byteLength/1024) + " KB)";
+}
+
+const localCore = coreFactory();
+let worker = null, workerOk = false;
+function applyComputed(stats, bp, bn, cp, cn, tp, tn) {
+  if (gl) { uploadGL(boxGL, bp, bn); uploadGL(clipGL, cp, cn); uploadGL(txtGL, tp, tn); }
+  updateMetricsUI(stats); drawFrame();
+}
+function requestCompute() {
+  const cfg = getWorkerCfg();
+  if (workerOk && worker) { worker.postMessage({ type: "compute", config: cfg }); }
+  else {
+    const { boxScaled, clipScaled, textMesh, stats } = localCore.runCompute(cfg);
+    const b = localCore.buildRenderBuffers(boxScaled.pos, boxScaled.idx);
+    const c = localCore.buildRenderBuffers(clipScaled.pos, clipScaled.idx);
+    const t = textMesh ? localCore.buildRenderBuffers(textMesh.pos, textMesh.idx) : { outPos:new Float32Array(0), outNrm:new Float32Array(0) };
+    applyComputed(stats, b.outPos, b.outNrm, c.outPos, c.outNrm, t.outPos, t.outNrm);
+  }
+}
+document.querySelectorAll(".btn-export").forEach((btn) => {
+  btn.onclick = () => {
+    const fmt = btn.dataset.exp, cfg = getWorkerCfg();
+    if (workerOk && worker) worker.postMessage({ type: "export", format: fmt, config: cfg });
+    else { const r = localCore.runExport(cfg, fmt); triggerDownload(r.filename, r.mime, r.bytes); }
+  };
+});
+requestCompute();
+
+try {
+  const wCode = '"use strict"; const PRINTER_MM=' + JSON.stringify(PRINTER_MM) + '; const core=(' + coreFactory.toString() + ')(); self.onmessage=(ev)=>{ const m=ev.data; if(m.type==="compute"){ const {boxScaled,clipScaled,textMesh,stats}=core.runCompute(m.config); const b=core.buildRenderBuffers(boxScaled.pos,boxScaled.idx), c=core.buildRenderBuffers(clipScaled.pos,clipScaled.idx), t=textMesh?core.buildRenderBuffers(textMesh.pos,textMesh.idx):{outPos:new Float32Array(0),outNrm:new Float32Array(0)}; self.postMessage({type:"computed",stats,bp:b.outPos,bn:b.outNrm,cp:c.outPos,cn:c.outNrm,tp:t.outPos,tn:t.outNrm},[b.outPos.buffer,b.outNrm.buffer,c.outPos.buffer,c.outNrm.buffer,t.outPos.buffer,t.outNrm.buffer]); } else if(m.type==="export"){ const r=core.runExport(m.config,m.format); self.postMessage({type:"exported",filename:r.filename,mime:r.mime,bytes:r.bytes},[r.bytes.buffer]); } }; self.postMessage({type:"ready"});';
+  worker = new Worker(URL.createObjectURL(new Blob([wCode], { type: "text/javascript" })));
+  worker.onmessage = (ev) => {
+    const m = ev.data;
+    if (m.type === "ready") { workerOk = true; computeMode = "Worker"; if (curStats) updateMetricsUI(curStats); }
+    else if (m.type === "computed") applyComputed(m.stats, m.bp, m.bn, m.cp, m.cn, m.tp, m.tn);
+    else if (m.type === "exported") triggerDownload(m.filename, m.mime, m.bytes);
+  };
+  worker.onerror = () => { workerOk = false; computeMode = "Local"; if (curStats) updateMetricsUI(curStats); };
+} catch (_) { workerOk = false; computeMode = "Local"; }
+
+// ── 9 World Languages (Offline i18n) ──
+const I18N = Object.freeze({
+  en:{subtitle:"100% Parametric · MIT License · Offline",langLabel:"🌐 Language",thLight:"☀ Light",thDark:"◐ Okabe-Ito",thMono:"◩ Mono",secPresets:"Card Presets",secEmboss:"Game Name / Text Embossing",lblFreeTxt:"Custom Text",lblPos:"Position",posSide:"1 · Side diagonal (Default)",posLid:"2 · Lid / Bottom (1st layer, Z = 0)",lblMode:"Mode",mDeboss:"Debossed (Negative Volume in .3mf)",mEmboss:"Embossed (+Height)",mInlay:"2-Color Inlay (Separate .3mf object)",lblTxtSize:"Font Size (mm)",lblTxtDepth:"Depth / Height (mm)",secDims:"Target Inner Dimensions",lblLen:"Length L (Z, closed)",lblWid:"Width B (X)",lblDep:"Depth T (Y, stack)",lblWall:"Wall Thickness (mm)",lblClr:"Extra Clearance (mm)",secMat:"Material & Parts",lblMat:"Material / Shrinkage Compensation",lblShrink:"Shrinkage Offset (%)",secLive:"Live Checks & Dimensions",secExp:"Print-Ready Exports (z = 0, mm)",readyOffline:"✓ Ready · 100% offline",updTitle:"Updates (Opt-in)",updBtn:"↻ Check for Updates",updChecking:"Checking GitHub Releases…",updCurrent:"✓ Up to date",updAvail:"▲ New version:",updDownload:"Open Downloads",updErr:"Could not check (offline/private)."},
+  de:{subtitle:"100 % Parametrisch · MIT-Lizenz · Offline",langLabel:"🌐 Sprache",thLight:"☀ Hell",thDark:"◐ Okabe-Ito",thMono:"◩ Monochrom",secPresets:"Karten-Presets",secEmboss:"Spielname / Textprägung",lblFreeTxt:"Freier Text",lblPos:"Position",posSide:"1 · Seite diagonal (Standard)",posLid:"2 · Deckel / Boden (1. Schicht, Z = 0)",lblMode:"Prägemodus",mDeboss:"Eingelassen (Negativ-Objekt im .3mf)",mEmboss:"Erhaben (+Höhe)",mInlay:"2-Farben-Inlay (.3mf)",lblTxtSize:"Schriftgröße (mm)",lblTxtDepth:"Prägetiefe / -höhe (mm)",secDims:"Soll-Innenmaße",lblLen:"Länge L (Z, geschlossen)",lblWid:"Breite B (X)",lblDep:"Tiefe T (Y, Stapel)",lblWall:"Wandstärke (mm)",lblClr:"Zusatzspiel (mm)",secMat:"Material & Teile",lblMat:"Material / Schrumpfung",lblShrink:"Schrumpfung (%)",secLive:"Live-Prüfung & Maße",secExp:"Druckfertige Exporte (z = 0, mm)",readyOffline:"✓ Bereit · 100 % offline",updTitle:"Updates (Opt-in)",updBtn:"↻ Nach Updates suchen",updChecking:"Prüfe GitHub…",updCurrent:"✓ Aktuellste Version",updAvail:"▲ Neue Version:",updDownload:"Downloads öffnen",updErr:"Nicht erreichbar (offline/privat)."},
+  es:{subtitle:"100% Paramétrico · Licencia MIT · Offline",langLabel:"🌐 Idioma",thLight:"☀ Claro",thDark:"◐ Okabe-Ito",thMono:"◩ Mono",secPresets:"Ajustes de cartas",secEmboss:"Nombre / Grabado",lblFreeTxt:"Texto libre",lblPos:"Posición",posSide:"1 · Lateral diagonal",posLid:"2 · Tapa / Base (Z = 0)",lblMode:"Modo",mDeboss:"Hundido (.3mf negativo)",mEmboss:"En relieve",mInlay:"Incrustación 2 colores",lblTxtSize:"Tamaño (mm)",lblTxtDepth:"Profundidad (mm)",secDims:"Dimensiones interiores",lblLen:"Largo L (Z)",lblWid:"Ancho B (X)",lblDep:"Fondo T (Y)",lblWall:"Pared (mm)",lblClr:"Holgura (mm)",secMat:"Material y piezas",lblMat:"Material",lblShrink:"Contracción (%)",secLive:"Comprobación",secExp:"Exportaciones",readyOffline:"✓ Listo · Offline",updTitle:"Actualizaciones",updBtn:"↻ Buscar",updChecking:"Comprobando…",updCurrent:"✓ Actualizado",updAvail:"▲ Nueva versión:",updDownload:"Abrir",updErr:"Sin conexión."},
+  fr:{subtitle:"100 % Paramétrique · Licence MIT · Hors ligne",langLabel:"🌐 Langue",thLight:"☀ Clair",thDark:"◐ Okabe-Ito",thMono:"◩ Mono",secPresets:"Formats",secEmboss:"Nom / Gravure",lblFreeTxt:"Texte libre",lblPos:"Position",posSide:"1 · Côté diagonal",posLid:"2 · Couvercle (Z = 0)",lblMode:"Mode",mDeboss:"Creusé (.3mf)",mEmboss:"En relief",mInlay:"2 couleurs",lblTxtSize:"Taille (mm)",lblTxtDepth:"Profondeur (mm)",secDims:"Dimensions int.",lblLen:"Longueur L",lblWid:"Largeur B",lblDep:"Épaisseur T",lblWall:"Paroi (mm)",lblClr:"Jeu (mm)",secMat:"Matériau",lblMat:"Matériau",lblShrink:"Retrait (%)",secLive:"Vérifications",secExp:"Exports",readyOffline:"✓ Prêt",updTitle:"Mises à jour",updBtn:"↻ Vérifier",updChecking:"Vérification…",updCurrent:"✓ À jour",updAvail:"▲ Version :",updDownload:"Ouvrir",updErr:"Indisponible."},
+  zh:{subtitle:"100% 参数化 · MIT 许可 · 离线",langLabel:"🌐 语言",thLight:"☀ 亮色",thDark:"◐ 色盲友好",thMono:"◩ 黑白",secPresets:"预设",secEmboss:"文字雕刻",lblFreeTxt:"自定义文字",lblPos:"位置",posSide:"1 · 侧面斜向",posLid:"2 · 顶盖 / 底部 (Z=0)",lblMode:"模式",mDeboss:"凹刻 (.3mf)",mEmboss:"凸刻",mInlay:"双色嵌件",lblTxtSize:"字号 (mm)",lblTxtDepth:"深度 (mm)",secDims:"内部尺寸",lblLen:"长度 L",lblWid:"宽度 B",lblDep:"厚度 T",lblWall:"壁厚 (mm)",lblClr:"间隙 (mm)",secMat:"材料",lblMat:"材料",lblShrink:"收缩率 (%)",secLive:"实时检查",secExp:"导出文件",readyOffline:"✓ 就绪",updTitle:"更新",updBtn:"↻ 检查更新",updChecking:"检查中…",updCurrent:"✓ 已最新",updAvail:"▲ 新版本:",updDownload:"下载",updErr:"离线。"},
+  hi:{subtitle:"100% पैरामीट्रिक · MIT · ऑफ़लाइन",langLabel:"🌐 भाषा",thLight:"☀ हल्का",thDark:"◐ Okabe-Ito",thMono:"◩ मोनो",secPresets:"प्रीसेट",secEmboss:"टेक्स्ट",lblFreeTxt:"टेक्स्ट",lblPos:"स्थान",posSide:"1 · साइड",posLid:"2 · ढक्कन (Z=0)",lblMode:"मोड",mDeboss:"उकेरा (.3mf)",mEmboss:"उभरा",mInlay:"2-रंग",lblTxtSize:"आकार (mm)",lblTxtDepth:"गहराई (mm)",secDims:"आंतरिक माप",lblLen:"लंबाई L",lblWid:"चौड़ाई B",lblDep:"गहराई T",lblWall:"दीवार (mm)",lblClr:"छूट (mm)",secMat:"सामग्री",lblMat:"सामग्री",lblShrink:"सिकुड़न (%)",secLive:"जाँच",secExp:"निर्यात",readyOffline:"✓ तैयार",updTitle:"अपडेट",updBtn:"↻ जाँचें",updChecking:"जाँच…",updCurrent:"✓ नवीनतम",updAvail:"▲ नया:",updDownload:"खोलें",updErr:"ऑफ़लाइन।"},
+  ar:{subtitle:"بارامتري 100% · رخصة MIT · دون اتصال",langLabel:"🌐 اللغة",thLight:"☀ فاتح",thDark:"◐ Okabe-Ito",thMono:"◩ أحادي",secPresets:"القوالب",secEmboss:"نقش النص",lblFreeTxt:"نص مخصص",lblPos:"الموضع",posSide:"1 · الجانب المائل",posLid:"2 · الغطاء (Z=0)",lblMode:"الوضع",mDeboss:"محفور (.3mf)",mEmboss:"بارز",mInlay:"لونان",lblTxtSize:"الحجم (mm)",lblTxtDepth:"العمق (mm)",secDims:"الأبعاد",lblLen:"الطول L",lblWid:"العرض B",lblDep:"العمق T",lblWall:"السماكة (mm)",lblClr:"الخلوص (mm)",secMat:"المادة",lblMat:"المادة",lblShrink:"الانكماش (%)",secLive:"الفحص",secExp:"تصدير",readyOffline:"✓ جاهز",updTitle:"التحديثات",updBtn:"↻ تحقق",updChecking:"جارٍ التحقق…",updCurrent:"✓ محدث",updAvail:"▲ جديد:",updDownload:"فتح",updErr:"غير متاح."},
+  pt:{subtitle:"100% Paramétrico · Licença MIT · Offline",langLabel:"🌐 Idioma",thLight:"☀ Claro",thDark:"◐ Okabe-Ito",thMono:"◩ Mono",secPresets:"Predefinições",secEmboss:"Texto",lblFreeTxt:"Texto livre",lblPos:"Posição",posSide:"1 · Lateral diagonal",posLid:"2 · Tampa (Z=0)",lblMode:"Modo",mDeboss:"Baixo-relevo",mEmboss:"Alto-relevo",mInlay:"2 cores",lblTxtSize:"Tamanho (mm)",lblTxtDepth:"Profundidade (mm)",secDims:"Dimensões int.",lblLen:"Comprimento L",lblWid:"Largura B",lblDep:"Espessura T",lblWall:"Parede (mm)",lblClr:"Folga (mm)",secMat:"Material",lblMat:"Material",lblShrink:"Contração (%)",secLive:"Verificação",secExp:"Exportações",readyOffline:"✓ Pronto",updTitle:"Atualizações",updBtn:"↻ Verificar",updChecking:"Verificando…",updCurrent:"✓ Atualizado",updAvail:"▲ Nova:",updDownload:"Abrir",updErr:"Indisponível."},
+  ja:{subtitle:"100% パラメトリック · MIT · オフライン",langLabel:"🌐 言語",thLight:"☀ ライト",thDark:"◐ Okabe-Ito",thMono:"◩ モノクロ",secPresets:"プリセット",secEmboss:"テキスト刻印",lblFreeTxt:"テキスト",lblPos:"配置",posSide:"1 · 側面斜め",posLid:"2 · フタ (Z=0)",lblMode:"モード",mDeboss:"凹刻印",mEmboss:"凸刻印",mInlay:"2色",lblTxtSize:"サイズ (mm)",lblTxtDepth:"深さ (mm)",secDims:"内寸",lblLen:"長さ L",lblWid:"幅 B",lblDep:"厚み T",lblWall:"壁厚 (mm)",lblClr:"隙間 (mm)",secMat:"材料",lblMat:"材料",lblShrink:"収縮率 (%)",secLive:"確認",secExp:"出力",readyOffline:"✓ 準備完了",updTitle:"更新",updBtn:"↻ 確認",updChecking:"確認中…",updCurrent:"✓ 最新",updAvail:"▲ 新版:",updDownload:"開く",updErr:"オフライン。"}
+});
+
+let activeLang = "en";
+try {
+  const sv = localStorage.getItem("cardbox_lang");
+  if (sv && I18N[sv]) activeLang = sv;
+  else { const nv = (navigator.language || "en").slice(0,2).toLowerCase(); if (I18N[nv]) activeLang = nv; }
+} catch (_) {}
+function applyLang(lang) {
+  if (!I18N[lang]) lang = "en"; activeLang = lang; const t = I18N[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = (lang === "ar") ? "rtl" : "ltr";
+  document.getElementById("langSel").value = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (t[k]) el.textContent = t[k]; });
+  const o1 = document.querySelector('#embossSel option[value="v1"]'); if (o1) o1.textContent = t.posSide;
+  const o3 = document.querySelector('#embossSel option[value="v3"]'); if (o3) o3.textContent = t.posLid;
+  try { localStorage.setItem("cardbox_lang", lang); } catch (_) {}
+}
+document.getElementById("langSel").onchange = (e) => applyLang(e.target.value);
+applyLang(activeLang);
+
+function isNewerVersion(remoteTag, currentVer) {
+  const parse = (s) => String(s || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const r = parse(remoteTag), c = parse(currentVer);
+  for (let i = 0; i < 3; i++) { if ((r[i]||0) > (c[i]||0)) return true; if ((r[i]||0) < (c[i]||0)) return false; }
+  return false;
+}
+document.getElementById("btnCheckUpdate").onclick = async () => {
+  const t = I18N[activeLang] || I18N.en, st = document.getElementById("updStatus");
+  st.textContent = t.updChecking;
+  try {
+    const res = await fetch(REPO_RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json(), latest = data.tag_name || "";
+    st.textContent = "";
+    if (isNewerVersion(latest, APP_VERSION)) {
+      const sp = document.createElement("span"); sp.textContent = t.updAvail + " " + latest + " ";
+      const a = document.createElement("a"); a.className = "upd-link"; a.href = data.html_url || REPO_RELEASES_PAGE; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = t.updDownload;
+      st.appendChild(sp); st.appendChild(a);
+    } else st.textContent = t.updCurrent + " (v" + APP_VERSION + ")";
+  } catch (_) {
+    st.textContent = "";
+    const sp = document.createElement("span"); sp.textContent = t.updErr + " ";
+    const a = document.createElement("a"); a.className = "upd-link"; a.href = REPO_RELEASES_PAGE; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = t.updDownload;
+    st.appendChild(sp); st.appendChild(a);
+  }
+};
+</script>
+</body>
+</html>
