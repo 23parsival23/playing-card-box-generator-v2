@@ -18,3 +18,11 @@ Thumbs.db
 *.sqlite
 *.db
 *.dump
+
+# Secrets & Keys
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
