@@ -44,6 +44,89 @@
     --err-bg: #000000; --err-ink: #ffffff; --err-brd: #000000;
     --hud-bg: rgba(255, 255, 255, 0.96);
   }
+  [data-theme="solidcraft"] {
+    --bg: #14181f; --canvas-a: #242a34; --canvas-b: #14181f;
+    --panel: #1b1f26; --panel-2: #232832;
+    --border: #5a6678; --border-soft: #36404f;
+    --text: #e6edf3; --muted: #b0bac5;
+    --primary-bg: #2f81f7; --primary-hover: #539bf5; --primary-ink: #ffffff;
+    --active-bg: #20324a; --active-border: #58a6ff;
+    --focus: #58a6ff; --accent-bar: #58a6ff;
+    --ok-bg: #132c1d; --ok-ink: #8ce99a; --ok-brd: #3fb950;
+    --warn-bg: #362a09; --warn-ink: #ffe58f; --warn-brd: #d29922;
+    --err-bg: #3a1a1c; --err-ink: #ffa8a8; --err-brd: #f85149;
+    --hud-bg: rgba(27, 31, 38, 0.94);
+  }
+  [data-theme="navy"] {
+    --bg: #070d18; --canvas-a: #152238; --canvas-b: #070d18;
+    --panel: #0b1220; --panel-2: #121c30;
+    --border: #607496; --border-soft: #2a3a57;
+    --text: #f8fafc; --muted: #cbd5e1;
+    --primary-bg: #38bdf8; --primary-hover: #7dd3fc; --primary-ink: #070d18;
+    --active-bg: #102a43; --active-border: #38bdf8;
+    --focus: #38bdf8; --accent-bar: #38bdf8;
+    --ok-bg: #092b22; --ok-ink: #86efac; --ok-brd: #22c55e;
+    --warn-bg: #362a09; --warn-ink: #fde047; --warn-brd: #eab308;
+    --err-bg: #3b1219; --err-ink: #fca5a5; --err-brd: #ef4444;
+    --hud-bg: rgba(11, 18, 32, 0.95);
+  }
+  :root[data-cvd="protan"] { filter: url(#cvd-protan); }
+  :root[data-cvd="deutan"] { filter: url(#cvd-deutan); }
+  :root[data-cvd="tritan"] { filter: url(#cvd-tritan); }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .header-actions { display: flex; gap: 5px; align-items: center; }
+  .btn-icon {
+    background: var(--panel-2); color: var(--text); border: 1.5px solid var(--border-soft);
+    border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .btn-icon:hover { background: var(--active-bg); border-color: var(--border); }
+  .upd-pill {
+    display: none; background: #133922; color: #86efac; border: 1.5px solid #22c55e;
+    border-radius: 999px; padding: 3px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .upd-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+    z-index: 900; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--panel); color: var(--text); border: 2px solid var(--border);
+    border-radius: 10px; width: min(760px, 96vw); max-height: 88vh; display: flex;
+    flex-direction: column; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-bottom: 1.5px solid var(--border-soft); font-weight: 800; font-size: 14px;
+  }
+  .settings-body { display: grid; grid-template-columns: 170px 1fr; min-height: 360px; overflow: hidden; flex: 1; }
+  .settings-rail {
+    background: var(--panel-2); border-right: 1.5px solid var(--border-soft);
+    padding: 10px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .rail-btn {
+    background: transparent; color: var(--text); border: 1.5px solid transparent;
+    border-radius: 6px; padding: 7px 10px; font-size: 12px; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  .rail-btn.active { background: var(--active-bg); border-color: var(--active-border); }
+  .settings-page { padding: 16px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
+  .settings-page.active { display: flex; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    padding: 10px 16px; border-top: 1.5px solid var(--border-soft); background: var(--panel-2);
+  }
+  .kbd-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--border-soft); font-size: 11.5px; }
+  kbd {
+    background: var(--panel-2); color: var(--text); border: 1.5px solid var(--border-soft);
+    border-radius: 4px; padding: 1px 6px; font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; font-weight: 700;
+  }
+  .mouse-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .prog-track { width: 100%; height: 10px; background: var(--panel-2); border: 1.5px solid var(--border-soft); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: var(--focus); transition: width 120ms linear; }
+  .rel-notes {
+    max-height: 180px; overflow-y: auto; background: var(--panel-2); border: 1.5px solid var(--border-soft);
+    border-radius: 6px; padding: 10px; font-size: 11.5px; white-space: pre-wrap;
+  }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100%;
@@ -147,8 +230,16 @@
 <div class="app">
   <aside aria-label="Configuration parameters">
     <header>
-      <h1>Playing Card Box Generator</h1>
-      <div class="sub" data-i18n="subtitle">100% Parametric · MIT License · Offline</div>
+      <div class="header-top">
+        <div>
+          <h1>Playing Card Box Generator</h1>
+          <div class="sub" data-i18n="subtitle">100% Parametric · MIT License · Offline</div>
+        </div>
+        <div class="header-actions">
+          <button class="upd-pill" id="updPill" type="button"></button>
+          <button class="btn-icon" id="btnOpenSettings" type="button" title="Settings">⚙</button>
+        </div>
+      </div>
       <div class="lang-row">
         <label for="langSel" data-i18n="langLabel">🌐 Language</label>
         <select id="langSel" aria-label="Language">
@@ -250,6 +341,15 @@
         <div class="field-row"><label for="inClr" data-i18n="lblClr">Extra Clearance (mm)</label><input class="val-num" id="numClr" type="number" min="0" max="5" step="0.1" value="0"></div>
         <input id="inClr" type="range" min="0" max="5" step="0.1" value="0">
       </div>
+      <div class="checks" style="margin-top:4px;">
+        <label class="check-lbl"><input type="checkbox" id="chkTwoBay">2-Bay Divider</label>
+        <label class="check-lbl"><input type="checkbox" id="chkBooklet">Booklet Slot</label>
+      </div>
+      <div id="bookletFields" style="display:none; flex-direction:column; gap:6px; margin-top:4px; padding-top:6px; border-top:1px dashed var(--border-soft);">
+        <div class="field-row"><label for="numBkLen">Booklet L (mm)</label><input class="val-num" id="numBkLen" type="number" min="50" max="200" step="0.5" value="115"></div>
+        <div class="field-row"><label for="numBkWid">Booklet W (mm)</label><input class="val-num" id="numBkWid" type="number" min="40" max="150" step="0.5" value="81"></div>
+        <div class="field-row"><label for="numBkThk">Booklet T (mm)</label><input class="val-num" id="numBkThk" type="number" min="2" max="20" step="0.5" value="5"></div>
+      </div>
     </section>
 
     <section class="card">
@@ -287,9 +387,11 @@
     </section>
 
     <section class="card">
-      <h2 class="card-title" data-i18n="updTitle">Updates (Opt-in)</h2>
-      <div class="sub-note">Version: v2.1.0 · MIT License</div>
-      <button class="btn-update" id="btnCheckUpdate" type="button" data-i18n="updBtn">↻ Check for Updates</button>
+      <h2 class="card-title" data-i18n="updTitle">Updates</h2>
+      <div class="sub-note" title="Only queries GitHub Releases for the latest version; no telemetry.">Version: v2.2.0 · MIT License · GitHub only</div>
+      <div id="updLastChecked" class="sub-note">Last checked: never</div>
+      <label class="check-lbl"><input type="checkbox" id="chkAutoUpd" checked>Auto-check on startup &amp; daily</label>
+      <button class="btn-update" id="btnCheckUpdate" type="button" data-i18n="updBtn">↻ Check now</button>
       <div id="updStatus" class="sub-note" aria-live="polite"></div>
     </section>
   </aside>
@@ -318,19 +420,84 @@
   </main>
 </div>
 
+<!-- Color Vision SVG Filters -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="cvd-protan"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-deutan"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-tritan"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="modal-box">
+    <div class="modal-head"><span>⚙ Settings</span><button class="btn-icon" id="btnCloseSettings" type="button">✕</button></div>
+    <div class="settings-body">
+      <nav class="settings-rail">
+        <button class="rail-btn active" data-page="appearance" type="button">Appearance</button>
+        <button class="rail-btn" data-page="navigation" type="button">Navigation</button>
+        <button class="rail-btn" data-page="updates" type="button">Updates</button>
+      </nav>
+      <div>
+        <div class="settings-page active" id="page-appearance">
+          <div class="field"><label for="setTheme">Theme</label><select id="setTheme"><option value="light-hc">Light</option><option value="dark-oi">Dark (Okabe-Ito)</option><option value="mono">Monochrome</option><option value="solidcraft">SolidCraft Slate</option><option value="navy">Deep Navy</option></select></div>
+          <div class="field"><div class="field-row"><label for="setScale">UI Scale</label><span id="setScaleVal" style="font-weight:700;">100%</span></div><input id="setScale" type="range" min="75" max="200" step="5" value="100"></div>
+          <div class="field"><label for="setCvd">Color Vision Filter</label><select id="setCvd"><option value="off">Off</option><option value="protan">Protan</option><option value="deutan">Deutan</option><option value="tritan">Tritan</option></select></div>
+        </div>
+        <div class="settings-page" id="page-navigation">
+          <div class="field"><label for="setNavPreset">CAD Mouse Preset (14)</label><select id="setNavPreset"></select></div>
+          <div class="mouse-wrap"><div id="mouseDiagramWrap"></div><div id="navRows" style="flex:1;min-width:180px;"></div></div>
+        </div>
+        <div class="settings-page" id="page-updates">
+          <div class="sub-note" title="Only queries GitHub Releases; no telemetry.">Installed version: <strong>v2.2.0</strong> · Endpoint: GitHub Releases (Ed25519 signed in Tauri)</div>
+          <div id="setUpdLast" class="sub-note">Last checked: never</div>
+          <label class="check-lbl"><input type="checkbox" id="setAutoUpd" checked>Auto-check on startup &amp; daily</label>
+          <button class="btn-update" id="btnSetCheckUpd" type="button">↻ Check now</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-update" id="btnSetDefaults" type="button">Defaults</button>
+      <button class="btn-update" id="btnSetCancel" type="button">Cancel</button>
+      <button class="btn-update" id="btnSetApply" type="button">Apply</button>
+      <button class="btn-export" id="btnSetOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
+<!-- Update Dialog -->
+<div class="modal-backdrop" id="updModal" role="dialog" aria-modal="true" aria-label="Update available">
+  <div class="modal-box" style="width:min(540px,96vw);">
+    <div class="modal-head"><span>Update Available</span><button class="btn-icon" id="btnUpdClose" type="button">✕</button></div>
+    <div style="padding:16px; display:flex; flex-direction:column; gap:10px;">
+      <div class="metrics"><div class="metric-k">Installed</div><div class="metric-v" id="updDlgCur">v2.2.0</div><div class="metric-k">Available</div><div class="metric-v" id="updDlgNew">-</div></div>
+      <div class="rel-notes" id="updDlgNotes"></div>
+      <div class="prog-track"><div class="prog-fill" id="updDlgProg"></div></div>
+      <div class="sub-note" id="updDlgErr" style="color:var(--err-ink);"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-update" id="btnUpdSkip" type="button">Skip version</button>
+      <button class="btn-update" id="btnUpdSnooze" type="button">Remind in 3 days</button>
+      <button class="btn-update" id="btnUpdBrowser" type="button">Download in Browser</button>
+      <button class="btn-export" id="btnUpdInstall" type="button">Install &amp; Restart</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 
 // ── 100% Independent Parametric Playing Card Box Generator (MIT License) ──
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 const REPO_RELEASES_API = "https://api.github.com/repos/23parsival23/playing-card-box-generator-v2/releases/latest";
 const REPO_RELEASES_PAGE = "https://github.com/23parsival23/playing-card-box-generator-v2/releases";
 const PRINTER_MM = Object.freeze({ maxXMm: 340.0, maxYMm: 340.0, maxZMm: 345.0 });
 
 const THEMES = Object.freeze({
-  "light-hc": { box: [0.68, 0.73, 0.79], clip: [0.90, 0.62, 0.00], txt: [0.00, 0.45, 0.70], grid: [0.46, 0.51, 0.57], bed: [0.07, 0.09, 0.15], boxHex: "#adbac9", clipHex: "#e69f00", txtHex: "#0072b2" },
-  "dark-oi":  { box: [0.80, 0.84, 0.89], clip: [0.94, 0.89, 0.26], txt: [0.34, 0.71, 0.91], grid: [0.38, 0.44, 0.50], bed: [0.94, 0.89, 0.26], boxHex: "#ccd6e3", clipHex: "#f0e442", txtHex: "#56b4e9" },
-  "mono":     { box: [0.76, 0.76, 0.76], clip: [0.16, 0.16, 0.16], txt: [0.05, 0.05, 0.05], grid: [0.48, 0.48, 0.48], bed: [0.00, 0.00, 0.00], boxHex: "#c2c2c2", clipHex: "#292929", txtHex: "#0d0d0d" }
+  "light-hc":   { box: [0.68, 0.73, 0.79], clip: [0.90, 0.62, 0.00], txt: [0.00, 0.45, 0.70], grid: [0.46, 0.51, 0.57], bed: [0.07, 0.09, 0.15], boxHex: "#adbac9", clipHex: "#e69f00", txtHex: "#0072b2" },
+  "dark-oi":    { box: [0.80, 0.84, 0.89], clip: [0.94, 0.89, 0.26], txt: [0.34, 0.71, 0.91], grid: [0.38, 0.44, 0.50], bed: [0.94, 0.89, 0.26], boxHex: "#ccd6e3", clipHex: "#f0e442", txtHex: "#56b4e9" },
+  "mono":       { box: [0.76, 0.76, 0.76], clip: [0.16, 0.16, 0.16], txt: [0.05, 0.05, 0.05], grid: [0.48, 0.48, 0.48], bed: [0.00, 0.00, 0.00], boxHex: "#c2c2c2", clipHex: "#292929", txtHex: "#0d0d0d" },
+  "solidcraft": { box: [0.76, 0.80, 0.85], clip: [0.94, 0.68, 0.18], txt: [0.34, 0.65, 1.00], grid: [0.32, 0.37, 0.44], bed: [0.34, 0.65, 1.00], boxHex: "#c2ccd9", clipHex: "#f0ad2e", txtHex: "#57a6ff" },
+  "navy":       { box: [0.82, 0.86, 0.91], clip: [0.98, 0.80, 0.08], txt: [0.22, 0.74, 0.97], grid: [0.28, 0.36, 0.48], bed: [0.22, 0.74, 0.97], boxHex: "#d1dbe8", clipHex: "#facc15", txtHex: "#38bdf8" }
 });
 let activeTheme = "light-hc", rendererReady = false;
 try { const s = localStorage.getItem("cardbox_theme"); if (s && THEMES[s]) activeTheme = s; } catch (_) {}
@@ -352,12 +519,13 @@ document.querySelectorAll(".theme-btn").forEach((b) => { b.onclick = () => apply
 applyTheme(activeTheme);
 
 const CARD_PRESETS = Object.freeze([
-  { id: "sonder-130", label: "Custom 130×90×20", innerLengthMm: 130.0, innerWidthMm: 90.0, innerDepthMm: 20.0 },
-  { id: "poker",      label: "Poker (Standard)", innerLengthMm: 90.0,  innerWidthMm: 65.0, innerDepthMm: 18.5 },
-  { id: "skat",       label: "Skat / Doppelkopf",innerLengthMm: 92.5,  innerWidthMm: 60.5, innerDepthMm: 18.5 },
-  { id: "uno",        label: "UNO (108 cards)",  innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 38.0 },
-  { id: "tarot",      label: "Tarot",            innerLengthMm: 121.5, innerWidthMm: 71.5, innerDepthMm: 28.0 },
-  { id: "bridge",     label: "Bridge",           innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 18.5 }
+  { id: "sonder-130", label: "Custom 130×90×20", innerLengthMm: 130.0, innerWidthMm: 90.0, innerDepthMm: 20.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
+  { id: "skip-bo",    label: "Skip-Bo (168 + Heft)", innerLengthMm: 87.0, innerWidthMm: 116.9, innerDepthMm: 24.0, extraClearanceMm: 2.5, twoBayDivider: true, bookletPocket: true, bookletLenMm: 115.0, bookletWidMm: 81.0, bookletThickMm: 5.0, embossText: "SKIP-BO", textureStyle: "ribs", latchStyle: "toggle" },
+  { id: "poker",      label: "Poker (Standard)", innerLengthMm: 90.0,  innerWidthMm: 65.0, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
+  { id: "skat",       label: "Skat / Doppelkopf",innerLengthMm: 92.5,  innerWidthMm: 60.5, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
+  { id: "uno",        label: "UNO (108 cards)",  innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 38.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
+  { id: "tarot",      label: "Tarot",            innerLengthMm: 121.5, innerWidthMm: 71.5, innerDepthMm: 28.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
+  { id: "bridge",     label: "Bridge",           innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false }
 ]);
 
 const MATERIAL_PROFILES = Object.freeze([
@@ -729,6 +897,43 @@ function coreFactory() {
       }
     }
 
+    // ── Optional 2-Bay Center Divider (e.g. Skip-Bo 2×84 cards, 2.4 mm = 6 × 0.4 mm walls) ──
+    if (cfg.twoBayDivider) {
+      const divW = 2.4;
+      const divXL = -(outerX + spineGap) * 0.5;
+      const divXR =  (outerX + spineGap) * 0.5;
+      const zDivL = (zLeft + H_hinge) * 0.5;
+      const zDivR = (zRight + H_hinge) * 0.5;
+      addBox(bp, bi, divXL - divW*0.5, -cavHY, w, divXL + divW*0.5, cavHY, zDivL);
+      addBox(bp, bi, divXR - divW*0.5, -cavHY, w, divXR + divW*0.5, cavHY, zDivR);
+    }
+
+    // ── Optional Flat Instruction Booklet Compartment (back side of Right half, zero overhangs) ──
+    if (cfg.bookletPocket) {
+      const bkL = Math.max(50, Math.min(200, cfg.bookletLenMm || 115));
+      const bkW = Math.max(40, Math.min(150, cfg.bookletWidMm || 81));
+      const bkT = Math.max(2,  Math.min(20,  cfg.bookletThickMm || 5));
+      const pkW = bkL + 3.0;           // inner pocket length along X (118.0 mm for 115 mm booklet)
+      const pkH = Math.min(bkW + 3.0, zLeft - 6.0); // fits cleanly on tall Left outer back wall
+      const pkD = bkT + 2.5;           // inner slot depth (7.5 mm for 5 mm booklet)
+      const wallP = 2.2;
+      const y0 = halfY;
+      const yIn = y0 + pkD;
+      const yOut = yIn + wallP;
+      const px0 = -(outerX + spineGap) * 0.5 - pkW * 0.5;
+      const px1 = px0 + pkW;
+      // U-shaped pocket frame mounted flush on outer back wall of Left half (bottom closed at Z=0, sides closed, top open!)
+      addBox(bp, bi, px0 - wallP, y0, 0, px1 + wallP, yOut, wallP);              // bottom floor (grounded Z = 0!)
+      addBox(bp, bi, px0 - wallP, y0, wallP, px0, yOut, pkH);                    // left retaining wall
+      addBox(bp, bi, px1, y0, wallP, px1 + wallP, yOut, pkH);                    // right retaining wall
+      // Front retaining plate split with center finger cutout notch (easy booklet removal)
+      const notchW = Math.min(28.0, pkW * 0.28);
+      const wingW = (pkW + 2 * wallP - notchW) * 0.5;
+      addBox(bp, bi, px0 - wallP, yIn, wallP, px0 - wallP + wingW, yOut, pkH);   // left front wing
+      addBox(bp, bi, px1 + wallP - wingW, yIn, wallP, px1 + wallP, yOut, pkH);   // right front wing
+      addBox(bp, bi, px0 - wallP + wingW, yIn, wallP, px1 + wallP - wingW, yOut, Math.max(wallP + 10, pkH - 22.0)); // lower lip under finger notch
+    }
+
     const boxPos = new Float32Array(bp), boxIdx = new Uint32Array(bi);
 
     // ── Captive Non-Removable Latch Mechanisms (exact 180° kinematics, 45° chamfers, MIT) ──
@@ -976,7 +1181,7 @@ function coreFactory() {
       '<text x="0" y="37">Clip outer: '+s.clipOuterXmm.toFixed(1)+' × '+s.clipOuterYmm.toFixed(1)+' × '+s.clipOuterZmm.toFixed(1)+' mm · Mass est.: ~'+Math.round(s.estimatedMassG)+' g</text>' +
       '<text x="0" y="46">Build volume (340×340×345 mm): '+(s.fitsBuildVolume?'OK':'EXCEEDS')+' · Supports: OFF</text></g>' +
       '<g transform="translate(230,226)"><rect width="180" height="61" fill="#fff" stroke="#000" stroke-width="0.7"/><line x1="0" y1="14" x2="180" y2="14" stroke="#000" stroke-width="0.35"/><line x1="0" y1="30" x2="180" y2="30" stroke="#000" stroke-width="0.35"/><line x1="0" y1="47" x2="180" y2="47" stroke="#000" stroke-width="0.35"/><line x1="118" y1="47" x2="118" y2="61" stroke="#000" stroke-width="0.35"/>' +
-      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.1.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V210</text></g></svg>';
+      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.2.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V220</text></g></svg>';
   }
 
   function runExport(cfg, fmt) {
@@ -1007,6 +1212,7 @@ function coreFactory() {
 const state = {
   innerLengthMm: 130, innerWidthMm: 90, innerDepthMm: 20, wallMm: 3.2, extraClearanceMm: 0, shrinkagePct: 0,
   materialId: "none", includeBox: true, includeClip: true,
+  twoBayDivider: false, bookletPocket: false, bookletLenMm: 115, bookletWidMm: 81, bookletThickMm: 5,
   embossText: "Playing Card Box", embossVariant: "v1", embossMode: "deboss", embossSizeMm: 8, embossDepthMm: 0.8,
   textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "toggle"
 };
@@ -1019,7 +1225,18 @@ for (const p of CARD_PRESETS) {
   b.onclick = () => {
     document.querySelectorAll(".preset-btn").forEach((el) => el.classList.remove("active"));
     b.classList.add("active");
-    state.innerLengthMm = p.innerLengthMm; state.innerWidthMm = p.innerWidthMm; state.innerDepthMm = p.innerDepthMm;
+    state.innerLengthMm = p.innerLengthMm;
+    state.innerWidthMm = p.innerWidthMm;
+    state.innerDepthMm = p.innerDepthMm;
+    state.extraClearanceMm = Number.isFinite(p.extraClearanceMm) ? p.extraClearanceMm : 0;
+    state.twoBayDivider = Boolean(p.twoBayDivider);
+    state.bookletPocket = Boolean(p.bookletPocket);
+    if (p.bookletLenMm) state.bookletLenMm = p.bookletLenMm;
+    if (p.bookletWidMm) state.bookletWidMm = p.bookletWidMm;
+    if (p.bookletThickMm) state.bookletThickMm = p.bookletThickMm;
+    if (p.embossText) { state.embossText = p.embossText; document.getElementById("txtLabel").value = p.embossText; }
+    if (p.textureStyle) { state.textureStyle = p.textureStyle; document.getElementById("texSel").value = p.textureStyle; }
+    if (p.latchStyle) { state.latchStyle = p.latchStyle; document.getElementById("latchSel").value = p.latchStyle; }
     syncInputs(); requestCompute();
   };
   presetGrid.appendChild(b);
@@ -1058,12 +1275,31 @@ document.getElementById("embossSel").onchange = (e) => {
 document.getElementById("embossMode").onchange = (e) => { state.embossMode = e.target.value; requestCompute(); };
 document.getElementById("numShrink").onchange = (e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { state.shrinkagePct = Math.max(0, Math.min(2.5, v)); requestCompute(); } };
 document.getElementById("chkBox").onchange = (e) => { state.includeBox = e.target.checked; if (rendererReady) drawFrame(); requestCompute(); };
+document.getElementById("chkTwoBay").onchange = (e) => { state.twoBayDivider = e.target.checked; requestCompute(); };
+document.getElementById("chkBooklet").onchange = (e) => {
+  state.bookletPocket = e.target.checked;
+  document.getElementById("bookletFields").style.display = state.bookletPocket ? "flex" : "none";
+  requestCompute();
+};
+["numBkLen:bookletLenMm:50:200","numBkWid:bookletWidMm:40:150","numBkThk:bookletThickMm:2:20"].forEach((spec) => {
+  const [id, key, mn, mx] = spec.split(":");
+  document.getElementById(id).onchange = (e) => {
+    const v = parseFloat(e.target.value);
+    if (Number.isFinite(v)) { state[key] = Math.max(+mn, Math.min(+mx, v)); e.target.value = String(state[key]); requestCompute(); }
+  };
+});
 document.getElementById("chkClip").onchange = (e) => { state.includeClip = e.target.checked; if (rendererReady) drawFrame(); requestCompute(); };
 function syncInputs() {
   document.getElementById("inLen").value = document.getElementById("numLen").value = String(state.innerLengthMm);
   document.getElementById("inWid").value = document.getElementById("numWid").value = String(state.innerWidthMm);
   document.getElementById("inDep").value = document.getElementById("numDep").value = String(state.innerDepthMm);
   document.getElementById("inClr").value = document.getElementById("numClr").value = String(state.extraClearanceMm);
+  document.getElementById("chkTwoBay").checked = state.twoBayDivider;
+  document.getElementById("chkBooklet").checked = state.bookletPocket;
+  document.getElementById("bookletFields").style.display = state.bookletPocket ? "flex" : "none";
+  document.getElementById("numBkLen").value = String(state.bookletLenMm);
+  document.getElementById("numBkWid").value = String(state.bookletWidMm);
+  document.getElementById("numBkThk").value = String(state.bookletThickMm);
 }
 function getWorkerCfg() {
   const m = MATERIAL_PROFILES.find((x) => x.id === state.materialId) || MATERIAL_PROFILES[0];
@@ -1152,10 +1388,15 @@ function drawFrame() {
 
 let dm=null,lx=0,ly=0;
 canvas.oncontextmenu=(e)=>e.preventDefault();
-canvas.onpointerdown=(e)=>{dm=(e.button===2||e.shiftKey)?"pan":"orbit";lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);};
+canvas.onpointerdown=(e)=>{
+  const mode = getNavPreset(appSettings.navPreset).resolveDrag(e.button, e.shiftKey, e.ctrlKey || e.metaKey, e.altKey);
+  if (mode === "none") return;
+  dm = mode; lx=e.clientX; ly=e.clientY; canvas.setPointerCapture(e.pointerId);
+};
 canvas.onpointermove=(e)=>{
   if(!dm)return; const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
   if(dm==="orbit"){cam.yaw-=dx*0.007;cam.pitch=Math.max(-1.48,Math.min(1.48,cam.pitch+dy*0.007));}
+  else if(dm==="zoom"){cam.dist=Math.max(45,Math.min(1200,cam.dist*Math.exp(dy*0.008)));}
   else{const{right,up}=camVecs(),s=cam.dist*0.0016;cam.tx-=(right[0]*dx-up[0]*dy)*s;cam.ty-=(right[1]*dx-up[1]*dy)*s;cam.tz-=(right[2]*dx-up[2]*dy)*s;}
   drawFrame();
 };
@@ -1267,32 +1508,231 @@ function applyLang(lang) {
 document.getElementById("langSel").onchange = (e) => applyLang(e.target.value);
 applyLang(activeLang);
 
+// ── 14 CAD Mouse Presets + SolidCraft Settings Menu + Signed Tauri v2 Updater ──
+const NAV_PRESETS = Object.freeze([
+  { id: "solidworks", label: "SolidWorks (Default)", highlight: "M", rows: [["MMB Drag","Orbit"],["Shift + MMB","Zoom"],["Ctrl + MMB","Pan"]], resolveDrag:(b,s,c)=>b===1?(s?"zoom":c?"pan":"orbit"):(b===2?"pan":b===0?"orbit":"none") },
+  { id: "freecad",    label: "FreeCAD",              highlight: "M", rows: [["MMB + RMB / LMB","Orbit"],["MMB Drag","Pan"],["Wheel","Zoom"]], resolveDrag:(b,s,c)=>b===1?(s?"orbit":"pan"):(b===2?"orbit":b===0?"orbit":"none") },
+  { id: "onshape",    label: "Onshape",              highlight: "R", rows: [["RMB Drag","Orbit"],["MMB Drag","Pan"],["Ctrl + RMB","Zoom"]], resolveDrag:(b,s,c)=>b===2?(c?"zoom":"orbit"):(b===1?"pan":b===0?"orbit":"none") },
+  { id: "fusion",     label: "Fusion 360",           highlight: "M", rows: [["Shift + MMB","Orbit"],["MMB Drag","Pan"],["Wheel","Zoom"]], resolveDrag:(b,s)=>b===1?(s?"orbit":"pan"):(b===2?"pan":"orbit") },
+  { id: "creo",       label: "Creo",                 highlight: "M", rows: [["MMB Drag","Orbit"],["Shift + MMB","Pan"],["Ctrl + MMB","Zoom"]], resolveDrag:(b,s,c)=>b===1?(s?"pan":c?"zoom":"orbit"):(b===2?"pan":"orbit") },
+  { id: "catia",      label: "CATIA",                highlight: "M", rows: [["MMB Drag","Pan"],["MMB + LMB","Orbit"],["Ctrl + MMB","Zoom"]], resolveDrag:(b,s,c)=>b===1?(c?"zoom":s?"orbit":"pan"):(b===2?"orbit":"orbit") },
+  { id: "nx",         label: "Siemens NX",           highlight: "M", rows: [["MMB Drag","Orbit"],["Shift + MMB","Pan"],["Ctrl + MMB","Zoom"]], resolveDrag:(b,s,c)=>b===1?(s?"pan":c?"zoom":"orbit"):(b===2?"pan":"orbit") },
+  { id: "inventor",   label: "Inventor",             highlight: "M", rows: [["Shift + MMB","Orbit"],["MMB Drag","Pan"],["Wheel","Zoom"]], resolveDrag:(b,s)=>b===1?(s?"orbit":"pan"):(b===2?"pan":"orbit") },
+  { id: "alias",      label: "Alias",                highlight: "L", rows: [["Shift+Alt + LMB","Orbit"],["Shift+Alt + MMB","Pan"],["Shift+Alt + RMB","Zoom"]], resolveDrag:(b,s,c,a)=>b===0?"orbit":b===1?"pan":b===2?"zoom":"none" },
+  { id: "maya",       label: "Maya",                 highlight: "L", rows: [["Alt + LMB","Orbit"],["Alt + MMB","Pan"],["Alt + RMB","Zoom"]], resolveDrag:(b)=>b===0?"orbit":b===1?"pan":b===2?"zoom":"none" },
+  { id: "tinkercad",  label: "Tinkercad",            highlight: "R", rows: [["RMB Drag","Orbit"],["MMB Drag","Pan"],["Wheel","Zoom"]], resolveDrag:(b)=>b===2?"orbit":b===1?"pan":b===0?"orbit":"none" },
+  { id: "blender",    label: "Blender",              highlight: "M", rows: [["MMB Drag","Orbit"],["Shift + MMB","Pan"],["Ctrl + MMB","Zoom"]], resolveDrag:(b,s,c)=>b===1?(s?"pan":c?"zoom":"orbit"):(b===2?"pan":"orbit") },
+  { id: "openscad",   label: "OpenSCAD",             highlight: "L", rows: [["LMB Drag","Orbit"],["RMB Drag","Pan"],["Wheel","Zoom"]], resolveDrag:(b)=>b===0?"orbit":b===2?"pan":b===1?"pan":"none" },
+  { id: "hfss",       label: "Ansys HFSS",           highlight: "L", rows: [["Alt + LMB","Orbit"],["Shift + LMB","Pan"],["Wheel","Zoom"]], resolveDrag:(b,s)=>b===0?(s?"pan":"orbit"):(b===2?"pan":b===1?"pan":"none") }
+]);
+function getNavPreset(id) { return NAV_PRESETS.find((p) => p.id === id) || NAV_PRESETS[0]; }
+
+const SETTINGS_KEY = "cardbox_app_settings_v1";
+const ALLOWED_THEMES = Object.keys(THEMES);
+const ALLOWED_CVD = ["off", "protan", "deutan", "tritan"];
+const DEFAULT_SETTINGS = Object.freeze({ theme: "light-hc", uiScalePct: 100, colorVision: "off", navPreset: "solidworks" });
+
+function loadAppSettings() {
+  const out = { ...DEFAULT_SETTINGS };
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return out;
+    const p = JSON.parse(raw);
+    if (p && typeof p === "object") {
+      if (ALLOWED_THEMES.includes(p.theme)) out.theme = p.theme;
+      if (Number.isFinite(p.uiScalePct)) out.uiScalePct = Math.max(75, Math.min(200, Math.round(p.uiScalePct)));
+      if (ALLOWED_CVD.includes(p.colorVision)) out.colorVision = p.colorVision;
+      if (NAV_PRESETS.some((x) => x.id === p.navPreset)) out.navPreset = p.navPreset;
+    }
+  } catch (err) { console.warn("Settings load fallback:", err); }
+  return out;
+}
+function saveAppSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (err) { console.warn("Settings save:", err); } }
+function applyAppSettingsToDom(s) {
+  applyTheme(s.theme);
+  document.documentElement.setAttribute("data-cvd", s.colorVision);
+  document.documentElement.style.fontSize = (13 * s.uiScalePct / 100).toFixed(2) + "px";
+  const hint = document.querySelector(".hud-bottom .hud-hint");
+  if (hint) {
+    const pr = getNavPreset(s.navPreset);
+    hint.textContent = pr.label + ": " + pr.rows.map((r) => r[0] + " = " + r[1]).join(" · ");
+  }
+}
+const appSettings = loadAppSettings();
+let draftSettings = { ...appSettings };
+applyAppSettingsToDom(appSettings);
+
+function renderMouseDiagram(highlight) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const wrap = document.getElementById("mouseDiagramWrap");
+  wrap.textContent = "";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("width", "76"); svg.setAttribute("height", "108"); svg.setAttribute("viewBox", "0 0 76 108");
+  const mk = (tag, attrs) => { const el = document.createElementNS(svgNS, tag); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v)); return el; };
+  const on = "#3b82f6", off = "#475569";
+  svg.appendChild(mk("rect", { x: 6, y: 6, width: 64, height: 96, rx: 30, fill: "#1e293b", stroke: "#94a3b8", "stroke-width": "2" }));
+  svg.appendChild(mk("path", { d: "M8 42 V36 C8 19 20 8 36 8 V42 Z", fill: highlight === "L" ? on : off }));
+  svg.appendChild(mk("path", { d: "M40 8 C56 8 68 19 68 36 V42 H40 Z", fill: highlight === "R" ? on : off }));
+  svg.appendChild(mk("rect", { x: 33, y: 18, width: 10, height: 22, rx: 5, fill: highlight === "M" ? on : "#cbd5e1", stroke: "#0f172a", "stroke-width": "1.5" }));
+  wrap.appendChild(svg);
+}
+function refreshSettingsNavPreview() {
+  const pr = getNavPreset(draftSettings.navPreset);
+  renderMouseDiagram(pr.highlight);
+  const box = document.getElementById("navRows");
+  box.textContent = "";
+  for (const [k, v] of pr.rows) {
+    const row = document.createElement("div"); row.className = "kbd-row";
+    const kd = document.createElement("kbd"); kd.textContent = k;
+    const sp = document.createElement("span"); sp.textContent = v;
+    row.appendChild(kd); row.appendChild(sp); box.appendChild(row);
+  }
+}
+function syncSettingsControls() {
+  document.getElementById("setTheme").value = draftSettings.theme;
+  document.getElementById("setScale").value = String(draftSettings.uiScalePct);
+  document.getElementById("setScaleVal").textContent = draftSettings.uiScalePct + "%";
+  document.getElementById("setCvd").value = draftSettings.colorVision;
+  document.getElementById("setNavPreset").value = draftSettings.navPreset;
+  refreshSettingsNavPreview();
+}
+const navSelEl = document.getElementById("setNavPreset");
+for (const p of NAV_PRESETS) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.label; navSelEl.appendChild(o); }
+document.getElementById("btnOpenSettings").onclick = () => { draftSettings = { ...appSettings }; syncSettingsControls(); document.getElementById("settingsModal").classList.add("open"); };
+document.getElementById("btnCloseSettings").onclick = () => document.getElementById("settingsModal").classList.remove("open");
+document.getElementById("btnSetCancel").onclick = () => document.getElementById("settingsModal").classList.remove("open");
+document.getElementById("btnSetDefaults").onclick = () => { draftSettings = { ...DEFAULT_SETTINGS }; syncSettingsControls(); };
+document.getElementById("btnSetApply").onclick = () => { Object.assign(appSettings, draftSettings); saveAppSettings(appSettings); applyAppSettingsToDom(appSettings); };
+document.getElementById("btnSetOk").onclick = () => { Object.assign(appSettings, draftSettings); saveAppSettings(appSettings); applyAppSettingsToDom(appSettings); document.getElementById("settingsModal").classList.remove("open"); };
+document.getElementById("setTheme").onchange = (e) => { draftSettings.theme = ALLOWED_THEMES.includes(e.target.value) ? e.target.value : DEFAULT_SETTINGS.theme; };
+document.getElementById("setScale").oninput = (e) => { draftSettings.uiScalePct = Math.max(75, Math.min(200, parseInt(e.target.value, 10) || 100)); document.getElementById("setScaleVal").textContent = draftSettings.uiScalePct + "%"; };
+document.getElementById("setCvd").onchange = (e) => { draftSettings.colorVision = ALLOWED_CVD.includes(e.target.value) ? e.target.value : "off"; };
+document.getElementById("setNavPreset").onchange = (e) => { draftSettings.navPreset = e.target.value; refreshSettingsNavPreview(); };
+document.querySelectorAll(".rail-btn").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll(".rail-btn").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".settings-page").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById("page-" + b.dataset.page).classList.add("active");
+  };
+});
+
+// ── Unregister Service Worker inside Tauri to prevent stale white screens ──
+if ("__TAURI_INTERNALS__" in window && "serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister())).catch((e) => console.warn("SW unregister:", e));
+  if ("caches" in window) caches.keys().then((ks) => ks.forEach((k) => caches.delete(k))).catch((e) => console.warn("Cache clear:", e));
+}
+
+// ── Signed Tauri v2 Updater IPC + GitHub Releases Fallback ──
+const UPD_KEY = "cardbox_updater_v1";
+const MANUAL_COOLDOWN_MS = 30000;
+const DAY_MS = 86400000;
+let lastManualCheckMs = 0, pendingUpdate = null;
+function loadUpdState() {
+  const def = { autoCheck: true, lastCheckedAt: "", skippedVersion: "", remindUntilMs: 0 };
+  try {
+    const raw = localStorage.getItem(UPD_KEY); if (!raw) return def;
+    const p = JSON.parse(raw);
+    return {
+      autoCheck: typeof p.autoCheck === "boolean" ? p.autoCheck : true,
+      lastCheckedAt: typeof p.lastCheckedAt === "string" ? p.lastCheckedAt : "",
+      skippedVersion: typeof p.skippedVersion === "string" ? p.skippedVersion : "",
+      remindUntilMs: Number.isFinite(p.remindUntilMs) ? p.remindUntilMs : 0
+    };
+  } catch (err) { console.warn("Upd state load:", err); return def; }
+}
+function saveUpdState(s) { try { localStorage.setItem(UPD_KEY, JSON.stringify(s)); } catch (err) { console.warn("Upd state save:", err); } }
+const updState = loadUpdState();
+function renderUpdMeta() {
+  const txt = updState.lastCheckedAt ? ("Last checked: " + updState.lastCheckedAt.slice(0, 16).replace("T", " ") + " UTC") : "Last checked: never";
+  document.getElementById("updLastChecked").textContent = txt;
+  document.getElementById("setUpdLast").textContent = txt;
+  document.getElementById("chkAutoUpd").checked = updState.autoCheck;
+  document.getElementById("setAutoUpd").checked = updState.autoCheck;
+}
+renderUpdMeta();
+["chkAutoUpd", "setAutoUpd"].forEach((id) => {
+  document.getElementById(id).onchange = (e) => { updState.autoCheck = Boolean(e.target.checked); saveUpdState(updState); renderUpdMeta(); };
+});
 function isNewerVersion(remoteTag, currentVer) {
   const parse = (s) => String(s || "").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
   const r = parse(remoteTag), c = parse(currentVer);
   for (let i = 0; i < 3; i++) { if ((r[i]||0) > (c[i]||0)) return true; if ((r[i]||0) < (c[i]||0)) return false; }
   return false;
 }
-document.getElementById("btnCheckUpdate").onclick = async () => {
-  const t = I18N[activeLang] || I18N.en, st = document.getElementById("updStatus");
-  st.textContent = t.updChecking;
+function showUpdateDialog(info) {
+  pendingUpdate = info;
+  document.getElementById("updDlgCur").textContent = "v" + APP_VERSION;
+  document.getElementById("updDlgNew").textContent = "v" + String(info.version).replace(/^v/i, "");
+  document.getElementById("updDlgNotes").textContent = info.body || "Release notes available on GitHub Releases.";
+  document.getElementById("updDlgErr").textContent = "";
+  document.getElementById("updDlgProg").style.width = "0%";
+  document.getElementById("btnUpdInstall").disabled = !info.isTauri;
+  document.getElementById("updModal").classList.add("open");
+}
+async function checkForUpdates(manual) {
+  const st = document.getElementById("updStatus");
+  if (manual && Date.now() - lastManualCheckMs < MANUAL_COOLDOWN_MS) { st.textContent = "Please wait 30s before checking again."; return; }
+  if (manual) lastManualCheckMs = Date.now();
+  st.textContent = "Checking GitHub Releases…";
   try {
-    const res = await fetch(REPO_RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json(), latest = data.tag_name || "";
-    st.textContent = "";
-    if (isNewerVersion(latest, APP_VERSION)) {
-      const sp = document.createElement("span"); sp.textContent = t.updAvail + " " + latest + " ";
-      const a = document.createElement("a"); a.className = "upd-link"; a.href = data.html_url || REPO_RELEASES_PAGE; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = t.updDownload;
-      st.appendChild(sp); st.appendChild(a);
-    } else st.textContent = t.updCurrent + " (v" + APP_VERSION + ")";
-  } catch (_) {
-    st.textContent = "";
-    const sp = document.createElement("span"); sp.textContent = t.updErr + " ";
-    const a = document.createElement("a"); a.className = "upd-link"; a.href = REPO_RELEASES_PAGE; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = t.updDownload;
-    st.appendChild(sp); st.appendChild(a);
+    let found = null;
+    if ("__TAURI_INTERNALS__" in window && typeof window.__TAURI_INTERNALS__.invoke === "function") {
+      const res = await window.__TAURI_INTERNALS__.invoke("plugin:updater|check");
+      if (res && res.version && isNewerVersion(res.version, APP_VERSION)) {
+        found = { isTauri: true, rid: res.rid, version: res.version, body: res.body || "", url: REPO_RELEASES_PAGE };
+      }
+    } else {
+      const res = await fetch(REPO_RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data.tag_name && isNewerVersion(data.tag_name, APP_VERSION)) {
+        found = { isTauri: false, version: String(data.tag_name).replace(/^v/i, ""), body: data.body || "", url: data.html_url || REPO_RELEASES_PAGE };
+      }
+    }
+    updState.lastCheckedAt = new Date().toISOString(); saveUpdState(updState); renderUpdMeta();
+    const pill = document.getElementById("updPill");
+    if (found) {
+      const suppressed = !manual && (updState.skippedVersion === found.version || Date.now() < updState.remindUntilMs);
+      if (!suppressed) { pill.textContent = "Update v" + found.version; pill.classList.add("show"); pill.onclick = () => showUpdateDialog(found); }
+      st.textContent = "▲ New version: v" + found.version;
+      if (manual) showUpdateDialog(found);
+    } else {
+      pill.classList.remove("show");
+      st.textContent = "✓ Up to date (v" + APP_VERSION + ")";
+    }
+  } catch (err) {
+    console.warn("Update check failed:", err);
+    st.textContent = "Could not check (offline/unsigned preview).";
   }
+}
+document.getElementById("btnCheckUpdate").onclick = () => checkForUpdates(true);
+document.getElementById("btnSetCheckUpd").onclick = () => checkForUpdates(true);
+document.getElementById("btnUpdClose").onclick = () => document.getElementById("updModal").classList.remove("open");
+document.getElementById("btnUpdBrowser").onclick = () => window.open((pendingUpdate && pendingUpdate.url) || REPO_RELEASES_PAGE, "_blank", "noopener,noreferrer");
+document.getElementById("btnUpdSkip").onclick = () => { if (pendingUpdate) { updState.skippedVersion = pendingUpdate.version; saveUpdState(updState); } document.getElementById("updPill").classList.remove("show"); document.getElementById("updModal").classList.remove("open"); };
+document.getElementById("btnUpdSnooze").onclick = () => { updState.remindUntilMs = Date.now() + 3 * DAY_MS; saveUpdState(updState); document.getElementById("updPill").classList.remove("show"); document.getElementById("updModal").classList.remove("open"); };
+document.getElementById("btnUpdInstall").onclick = async () => {
+  if (!pendingUpdate || !pendingUpdate.isTauri) return;
+  const errEl = document.getElementById("updDlgErr"), fill = document.getElementById("updDlgProg");
+  let downloaded = 0, total = 0;
+  try {
+    const ti = window.__TAURI_INTERNALS__;
+    const cbId = ti.transformCallback((ev) => {
+      if (ev && ev.event === "Started" && ev.data && ev.data.contentLength) total = ev.data.contentLength;
+      if (ev && ev.event === "Progress" && ev.data && ev.data.chunkLength) {
+        downloaded += ev.data.chunkLength;
+        if (total > 0) fill.style.width = Math.min(100, Math.round(downloaded / total * 100)) + "%";
+      }
+      if (ev && ev.event === "Finished") fill.style.width = "100%";
+    });
+    await ti.invoke("plugin:updater|download_and_install", { rid: pendingUpdate.rid, onEvent: "__CHANNEL__:" + cbId, restartAfterInstall: true });
+  } catch (err) { errEl.textContent = "Install failed: " + String(err); }
 };
+if ("__TAURI_INTERNALS__" in window && updState.autoCheck) {
+  const lastMs = updState.lastCheckedAt ? Date.parse(updState.lastCheckedAt) : 0;
+  if (!lastMs || Date.now() - lastMs > DAY_MS) setTimeout(() => checkForUpdates(false), 1800);
+}
 </script>
 </body>
 </html>

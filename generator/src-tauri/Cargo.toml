@@ -1,15 +1,17 @@
 [package]
 name = "playing-card-box-generator"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2021"
 license = "MIT"
 description = "Playing Card Box Generator - 100% Offline Desktop App (MIT)"
 
 [build-dependencies]
-tauri-build = { version = "2.1.0", features = [] }
+tauri-build = "=2.8.1"
 
 [dependencies]
-tauri = { version = "2.1.0", features = [] }
+tauri = "=2.13.1"
+tauri-plugin-updater = "=2.14.1"
+serde_json = "=1.0.157"
 
 [profile.release]
 lto = true
