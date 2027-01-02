@@ -16,10 +16,13 @@ jobs:
       matrix:
         include:
           - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
             args: ""
           - platform: windows-latest
+            target: x86_64-pc-windows-msvc
             args: ""
           - platform: macos-latest
+            target: universal-apple-darwin
             args: "--target universal-apple-darwin"
 
     runs-on: ${{ matrix.platform }}
@@ -47,16 +50,52 @@ jobs:
           cp generator/web/public/sw.js generator/web/dist/
       - name: Run Rust core unit tests
         run: cargo test --manifest-path generator/core/Cargo.toml
+      - name: Run parametric geometry sanity check (v2.2+)
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("generator/Playing_Card_Box_Generator.html", "utf8");
+            const m = html.match(/function coreFactory\(\) \{[\s\S]*?\n\}/);
+            if (!m) throw new Error("coreFactory missing");
+            const PRINTER_MM = { maxXMm: 340, maxYMm: 340, maxZMm: 345 };
+            const core = new Function("PRINTER_MM", m[0] + "\nreturn coreFactory();")(PRINTER_MM);
+            const skipbo = core.runCompute({
+              innerLengthMm: 87, innerWidthMm: 116.9, innerDepthMm: 24, wallMm: 3.2,
+              extraClearanceMm: 2.5, shrinkagePct: 0, densityGPerCm3: 1.27,
+              includeBox: true, includeClip: true, twoBayDivider: true,
+              bookletPocket: true, bookletLenMm: 115, bookletWidMm: 81, bookletThickMm: 5,
+              embossText: "SKIP-BO", embossVariant: "v1", embossMode: "deboss",
+              textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "toggle"
+            });
+            if (!skipbo.stats.fitsBuildVolume) throw new Error("Skip-Bo exceeds build volume!");
+            if (skipbo.stats.boxOuterYmm < 120) throw new Error("boxOuterYmm missing booklet pocket depth!");
+            if (skipbo.boxScaled.idx.length === 0 || skipbo.clipScaled.idx.length === 0) throw new Error("Empty mesh!");
+            console.log("GEOMETRY SANITY OK:", JSON.stringify(skipbo.stats));
+          '
       - name: Build Tauri v2 installer
         uses: tauri-apps/tauri-action@v0.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: generator
           tagName: v__VERSION__
           releaseName: "Playing Card Box Generator v__VERSION__"
-          releaseBody: "Automatischer Release-Build fuer Windows, Linux und macOS (100 % offline)."
-          releaseDraft: true
+          releaseBody: "Automated signed release build for Windows (.msi), Linux (.AppImage/.deb/.rpm), and macOS (.dmg/.app)."
+          releaseDraft: false
           prerelease: false
-          includeUpdaterJson: false
+          includeUpdaterJson: true
           args: ${{ matrix.args }}
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          mkdir -p dist-sums
+          find generator/src-tauri/target -type f \( -name "*.msi" -o -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" -o -name "*.dmg" \) -exec sha256sum {} + > "dist-sums/SHA256SUMS-${{ matrix.target }}.txt" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.target }}
+          path: |
+            dist-sums/SHA256SUMS-${{ matrix.target }}.txt
+          if-no-files-found: warn
