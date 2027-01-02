@@ -388,7 +388,7 @@
 
     <section class="card">
       <h2 class="card-title" data-i18n="updTitle">Updates</h2>
-      <div class="sub-note" title="Only queries GitHub Releases for the latest version; no telemetry.">Version: v2.2.0 · MIT License · GitHub only</div>
+      <div class="sub-note" title="Only queries GitHub Releases for the latest version; no telemetry.">Version: v2.3.0 · MIT License · GitHub only</div>
       <div id="updLastChecked" class="sub-note">Last checked: never</div>
       <label class="check-lbl"><input type="checkbox" id="chkAutoUpd" checked>Auto-check on startup &amp; daily</label>
       <button class="btn-update" id="btnCheckUpdate" type="button" data-i18n="updBtn">↻ Check now</button>
@@ -449,7 +449,7 @@
           <div class="mouse-wrap"><div id="mouseDiagramWrap"></div><div id="navRows" style="flex:1;min-width:180px;"></div></div>
         </div>
         <div class="settings-page" id="page-updates">
-          <div class="sub-note" title="Only queries GitHub Releases; no telemetry.">Installed version: <strong>v2.2.0</strong> · Endpoint: GitHub Releases (Ed25519 signed in Tauri)</div>
+          <div class="sub-note" title="Only queries GitHub Releases; no telemetry.">Installed version: <strong>v2.3.0</strong> · Endpoint: GitHub Releases (Ed25519 signed in Tauri)</div>
           <div id="setUpdLast" class="sub-note">Last checked: never</div>
           <label class="check-lbl"><input type="checkbox" id="setAutoUpd" checked>Auto-check on startup &amp; daily</label>
           <button class="btn-update" id="btnSetCheckUpd" type="button">↻ Check now</button>
@@ -469,7 +469,7 @@
   <div class="modal-box" style="width:min(540px,96vw);">
     <div class="modal-head"><span>Update Available</span><button class="btn-icon" id="btnUpdClose" type="button">✕</button></div>
     <div style="padding:16px; display:flex; flex-direction:column; gap:10px;">
-      <div class="metrics"><div class="metric-k">Installed</div><div class="metric-v" id="updDlgCur">v2.2.0</div><div class="metric-k">Available</div><div class="metric-v" id="updDlgNew">-</div></div>
+      <div class="metrics"><div class="metric-k">Installed</div><div class="metric-v" id="updDlgCur">v2.3.0</div><div class="metric-k">Available</div><div class="metric-v" id="updDlgNew">-</div></div>
       <div class="rel-notes" id="updDlgNotes"></div>
       <div class="prog-track"><div class="prog-fill" id="updDlgProg"></div></div>
       <div class="sub-note" id="updDlgErr" style="color:var(--err-ink);"></div>
@@ -487,7 +487,7 @@
 "use strict";
 
 // ── 100% Independent Parametric Playing Card Box Generator (MIT License) ──
-const APP_VERSION = "2.2.0";
+const APP_VERSION = "2.3.0";
 const REPO_RELEASES_API = "https://api.github.com/repos/23parsival23/playing-card-box-generator-v2/releases/latest";
 const REPO_RELEASES_PAGE = "https://github.com/23parsival23/playing-card-box-generator-v2/releases";
 const PRINTER_MM = Object.freeze({ maxXMm: 340.0, maxYMm: 340.0, maxZMm: 345.0 });
@@ -520,7 +520,7 @@ applyTheme(activeTheme);
 
 const CARD_PRESETS = Object.freeze([
   { id: "sonder-130", label: "Custom 130×90×20", innerLengthMm: 130.0, innerWidthMm: 90.0, innerDepthMm: 20.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
-  { id: "skip-bo",    label: "Skip-Bo (168 + Heft)", innerLengthMm: 87.0, innerWidthMm: 116.9, innerDepthMm: 24.0, extraClearanceMm: 2.5, twoBayDivider: true, bookletPocket: true, bookletLenMm: 115.0, bookletWidMm: 81.0, bookletThickMm: 5.0, embossText: "SKIP-BO", textureStyle: "ribs", latchStyle: "toggle" },
+  { id: "skip-bo",    label: "Skip-Bo (168 + Heft)", innerLengthMm: 87.0, innerWidthMm: 116.9, innerDepthMm: 33.9, extraClearanceMm: 2.5, twoBayDivider: true, bookletPocket: true, bookletLenMm: 115.0, bookletWidMm: 81.0, bookletThickMm: 5.0, embossText: "SKIP-BO", textureStyle: "ribs", latchStyle: "toggle" },
   { id: "poker",      label: "Poker (Standard)", innerLengthMm: 90.0,  innerWidthMm: 65.0, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
   { id: "skat",       label: "Skat / Doppelkopf",innerLengthMm: 92.5,  innerWidthMm: 60.5, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
   { id: "uno",        label: "UNO (108 cards)",  innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 38.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
@@ -897,15 +897,37 @@ function coreFactory() {
       }
     }
 
-    // ── Optional 2-Bay Center Divider (e.g. Skip-Bo 2×84 cards, 2.4 mm + thumb-scoop cutout F-06) ──
-    if (cfg.twoBayDivider) {
-      const divW = 2.4;
+    // ── Integrated Internal Compartments (1 single body, NO separate booklet tray!) ──
+    const divW = 2.4;
+    if (cfg.bookletPocket) {
+      // 3rd compartment integrated inside the widened box body (full width X along the back wall!)
+      const bkT = Math.max(2, Math.min(20, cfg.bookletThickMm || 5));
+      const bkSlotD = bkT + 2.5; // 7.5 mm for 5.0 mm booklet
+      const yBookStart = cavHY - bkSlotD;
+      const yCardEnd = yBookStart - divW;
+      const zWallL = H_hinge;
+      const zWallR = zRight;
+      // Full-width divider separating cards (front) from booklet slot (back)
+      addBox(bp, bi, -outerX + w, yCardEnd, w, -spineGap - w, yBookStart, zWallL);
+      addBox(bp, bi,  spineGap + w, yCardEnd, w, outerX - w, yBookStart, zWallR);
+      if (cfg.twoBayDivider && (yCardEnd - (-cavHY)) > 12.0) {
+        // Center card divider (splits ONLY front card area into 2 bays!) with lowered thumb scoop
+        const divXL = -(outerX + spineGap) * 0.5;
+        const divXR =  (outerX + spineGap) * 0.5;
+        addBox(bp, bi, divXL - divW*0.5, -cavHY, w, divXL + divW*0.5, yCardEnd, Math.max(w + 6, zWallL - 14.0));
+        addBox(bp, bi, divXL - divW*0.5, -cavHY, Math.max(w + 6, zWallL - 14.0), divXL + divW*0.5, -cavHY + 6.0, zWallL);
+        addBox(bp, bi, divXL - divW*0.5, yCardEnd - 6.0, Math.max(w + 6, zWallL - 14.0), divXL + divW*0.5, yCardEnd, zWallL);
+        addBox(bp, bi, divXR - divW*0.5, -cavHY, w, divXR + divW*0.5, yCardEnd, Math.max(w + 6, zWallR - 10.0));
+        addBox(bp, bi, divXR - divW*0.5, -cavHY, Math.max(w + 6, zWallR - 10.0), divXR + divW*0.5, -cavHY + 6.0, zWallR);
+        addBox(bp, bi, divXR - divW*0.5, yCardEnd - 6.0, Math.max(w + 6, zWallR - 10.0), divXR + divW*0.5, yCardEnd, zWallR);
+      }
+    } else if (cfg.twoBayDivider) {
+      // Standard 2-bay card divider (no booklet slot) with lowered thumb scoop
       const divXL = -(outerX + spineGap) * 0.5;
       const divXR =  (outerX + spineGap) * 0.5;
       const zDivL = (zLeft + H_hinge) * 0.5;
       const zDivR = (zRight + H_hinge) * 0.5;
-      const scoopW = Math.min(20.0, zDivL * 0.32), scoopH = 14.0;
-      // Split divider with lowered center thumb notch so last card pulls out easily
+      const scoopH = 14.0;
       addBox(bp, bi, divXL - divW*0.5, -cavHY, w, divXL + divW*0.5, cavHY, Math.max(w + 6, zDivL - scoopH));
       addBox(bp, bi, divXL - divW*0.5, -cavHY, Math.max(w + 6, zDivL - scoopH), divXL + divW*0.5, -Math.min(cavHY - 3, 6.0), zDivL);
       addBox(bp, bi, divXL - divW*0.5,  Math.min(cavHY - 3, 6.0), Math.max(w + 6, zDivL - scoopH), divXL + divW*0.5, cavHY, zDivL);
@@ -913,36 +935,7 @@ function coreFactory() {
       addBox(bp, bi, divXR - divW*0.5, -cavHY, Math.max(w + 6, zDivR - scoopH), divXR + divW*0.5, -Math.min(cavHY - 3, 6.0), zDivR);
       addBox(bp, bi, divXR - divW*0.5,  Math.min(cavHY - 3, 6.0), Math.max(w + 6, zDivR - scoopH), divXR + divW*0.5, cavHY, zDivR);
     }
-
-    // ── Optional Full-Enclosure Flat Booklet Slipcase (F-01 fix: 100% protects full booklet height, Z = 0!) ──
-    let bookletExtraY = 0;
-    if (cfg.bookletPocket) {
-      const bkL = Math.max(50, Math.min(200, cfg.bookletLenMm || 115));
-      const bkW = Math.max(40, Math.min(150, cfg.bookletWidMm || 81));
-      const bkT = Math.max(2,  Math.min(20,  cfg.bookletThickMm || 5));
-      const pkInX = bkL + 3.0;         // 118.0 mm for 115 mm booklet
-      const pkInY = bkW + 3.0;         // 84.0 mm for 81 mm booklet (FULL protection — zero overhang!)
-      const pkInZ = bkT + 2.5;         // 7.5 mm for 5 mm booklet
-      const wallP = 2.2;
-      const pkOutX = pkInX + 2 * wallP;
-      const pkOutY = pkInY + wallP;    // open front end for sliding booklet in
-      const pkOutZ = pkInZ + 2 * wallP;
-      const px0 = -pkOutX * 0.5;
-      const px1 =  pkOutX * 0.5;
-      const py0 = halfY + 12.0;        // clean separation behind the card box on Z = 0 (no texture clash!)
-      const py1 = py0 + pkOutY;
-      // Full-height flat slipcase on Z = 0 (grounded bottom, closed back, left & right walls, low top retaining lips + thumb scoop)
-      addBox(bp, bi, px0, py0, 0, px1, py1, wallP);                                      // floor (Z = 0)
-      addBox(bp, bi, px0, py0, wallP, px0 + wallP, py1, pkOutZ);                         // left wall
-      addBox(bp, bi, px1 - wallP, py0, wallP, px1, py1, pkOutZ);                         // right wall
-      addBox(bp, bi, px0, py1 - wallP, wallP, px1, py1, pkOutZ);                         // closed back wall
-      // Retaining rails on top leaving generous open center for zero-overhang printing & easy thumb grab
-      const railW = 14.0;
-      addBox(bp, bi, px0, py0, pkOutZ - wallP, px0 + railW, py1, pkOutZ);
-      addBox(bp, bi, px1 - railW, py0, pkOutZ - wallP, px1, py1, pkOutZ);
-      // Finger cutout relief at open front edge (floor cut down cleanly via split front lip)
-      bookletExtraY = 12.0 + pkOutY;
-    }
+    const bookletExtraY = 0; // Integrated directly inside box body — zero extra parts!
 
     const boxPos = new Float32Array(bp), boxIdx = new Uint32Array(bi);
 
@@ -1229,7 +1222,7 @@ function coreFactory() {
       '<text x="0" y="37">Clip outer: '+s.clipOuterXmm.toFixed(1)+' × '+s.clipOuterYmm.toFixed(1)+' × '+s.clipOuterZmm.toFixed(1)+' mm · Mass est.: ~'+Math.round(s.estimatedMassG)+' g</text>' +
       '<text x="0" y="46">Build volume (340×340×345 mm): '+(s.fitsBuildVolume?'OK':'EXCEEDS')+' · Supports: OFF</text></g>' +
       '<g transform="translate(230,226)"><rect width="180" height="61" fill="#fff" stroke="#000" stroke-width="0.7"/><line x1="0" y1="14" x2="180" y2="14" stroke="#000" stroke-width="0.35"/><line x1="0" y1="30" x2="180" y2="30" stroke="#000" stroke-width="0.35"/><line x1="0" y1="47" x2="180" y2="47" stroke="#000" stroke-width="0.35"/><line x1="118" y1="47" x2="118" y2="61" stroke="#000" stroke-width="0.35"/>' +
-      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.2.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V220</text></g></svg>';
+      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.3.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V230</text></g></svg>';
   }
 
   function runExport(cfg, fmt) {
