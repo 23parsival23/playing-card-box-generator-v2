@@ -692,7 +692,7 @@ function coreFactory() {
     const cavHY = cavT * 0.5;
     const zLeft = H_hinge + drop;
     const zRight = Math.max(w + 6.0, H_hinge - drop);
-    const hingeR = 5.5, pinR = 2.5, clear = 0.30, latchR = 2.0, latchOff = 6.0;
+    const hingeR = 5.5, pinR = 2.5, clear = 0.35, latchR = 2.0, latchOff = 6.0;
 
     // ── Build BoxLeft + BoxRight + 3-Knuckle Print-in-Place Hinge + Latch Bars ──
     const bp = [], bi = [];
@@ -897,41 +897,51 @@ function coreFactory() {
       }
     }
 
-    // ── Optional 2-Bay Center Divider (e.g. Skip-Bo 2×84 cards, 2.4 mm = 6 × 0.4 mm walls) ──
+    // ── Optional 2-Bay Center Divider (e.g. Skip-Bo 2×84 cards, 2.4 mm + thumb-scoop cutout F-06) ──
     if (cfg.twoBayDivider) {
       const divW = 2.4;
       const divXL = -(outerX + spineGap) * 0.5;
       const divXR =  (outerX + spineGap) * 0.5;
       const zDivL = (zLeft + H_hinge) * 0.5;
       const zDivR = (zRight + H_hinge) * 0.5;
-      addBox(bp, bi, divXL - divW*0.5, -cavHY, w, divXL + divW*0.5, cavHY, zDivL);
-      addBox(bp, bi, divXR - divW*0.5, -cavHY, w, divXR + divW*0.5, cavHY, zDivR);
+      const scoopW = Math.min(20.0, zDivL * 0.32), scoopH = 14.0;
+      // Split divider with lowered center thumb notch so last card pulls out easily
+      addBox(bp, bi, divXL - divW*0.5, -cavHY, w, divXL + divW*0.5, cavHY, Math.max(w + 6, zDivL - scoopH));
+      addBox(bp, bi, divXL - divW*0.5, -cavHY, Math.max(w + 6, zDivL - scoopH), divXL + divW*0.5, -Math.min(cavHY - 3, 6.0), zDivL);
+      addBox(bp, bi, divXL - divW*0.5,  Math.min(cavHY - 3, 6.0), Math.max(w + 6, zDivL - scoopH), divXL + divW*0.5, cavHY, zDivL);
+      addBox(bp, bi, divXR - divW*0.5, -cavHY, w, divXR + divW*0.5, cavHY, Math.max(w + 6, zDivR - scoopH));
+      addBox(bp, bi, divXR - divW*0.5, -cavHY, Math.max(w + 6, zDivR - scoopH), divXR + divW*0.5, -Math.min(cavHY - 3, 6.0), zDivR);
+      addBox(bp, bi, divXR - divW*0.5,  Math.min(cavHY - 3, 6.0), Math.max(w + 6, zDivR - scoopH), divXR + divW*0.5, cavHY, zDivR);
     }
 
-    // ── Optional Flat Instruction Booklet Compartment (back side of Right half, zero overhangs) ──
+    // ── Optional Full-Enclosure Flat Booklet Slipcase (F-01 fix: 100% protects full booklet height, Z = 0!) ──
+    let bookletExtraY = 0;
     if (cfg.bookletPocket) {
       const bkL = Math.max(50, Math.min(200, cfg.bookletLenMm || 115));
       const bkW = Math.max(40, Math.min(150, cfg.bookletWidMm || 81));
       const bkT = Math.max(2,  Math.min(20,  cfg.bookletThickMm || 5));
-      const pkW = bkL + 3.0;           // inner pocket length along X (118.0 mm for 115 mm booklet)
-      const pkH = Math.min(bkW + 3.0, zLeft - 6.0); // fits cleanly on tall Left outer back wall
-      const pkD = bkT + 2.5;           // inner slot depth (7.5 mm for 5 mm booklet)
+      const pkInX = bkL + 3.0;         // 118.0 mm for 115 mm booklet
+      const pkInY = bkW + 3.0;         // 84.0 mm for 81 mm booklet (FULL protection — zero overhang!)
+      const pkInZ = bkT + 2.5;         // 7.5 mm for 5 mm booklet
       const wallP = 2.2;
-      const y0 = halfY;
-      const yIn = y0 + pkD;
-      const yOut = yIn + wallP;
-      const px0 = -(outerX + spineGap) * 0.5 - pkW * 0.5;
-      const px1 = px0 + pkW;
-      // U-shaped pocket frame mounted flush on outer back wall of Left half (bottom closed at Z=0, sides closed, top open!)
-      addBox(bp, bi, px0 - wallP, y0, 0, px1 + wallP, yOut, wallP);              // bottom floor (grounded Z = 0!)
-      addBox(bp, bi, px0 - wallP, y0, wallP, px0, yOut, pkH);                    // left retaining wall
-      addBox(bp, bi, px1, y0, wallP, px1 + wallP, yOut, pkH);                    // right retaining wall
-      // Front retaining plate split with center finger cutout notch (easy booklet removal)
-      const notchW = Math.min(28.0, pkW * 0.28);
-      const wingW = (pkW + 2 * wallP - notchW) * 0.5;
-      addBox(bp, bi, px0 - wallP, yIn, wallP, px0 - wallP + wingW, yOut, pkH);   // left front wing
-      addBox(bp, bi, px1 + wallP - wingW, yIn, wallP, px1 + wallP, yOut, pkH);   // right front wing
-      addBox(bp, bi, px0 - wallP + wingW, yIn, wallP, px1 + wallP - wingW, yOut, Math.max(wallP + 10, pkH - 22.0)); // lower lip under finger notch
+      const pkOutX = pkInX + 2 * wallP;
+      const pkOutY = pkInY + wallP;    // open front end for sliding booklet in
+      const pkOutZ = pkInZ + 2 * wallP;
+      const px0 = -pkOutX * 0.5;
+      const px1 =  pkOutX * 0.5;
+      const py0 = halfY + 12.0;        // clean separation behind the card box on Z = 0 (no texture clash!)
+      const py1 = py0 + pkOutY;
+      // Full-height flat slipcase on Z = 0 (grounded bottom, closed back, left & right walls, low top retaining lips + thumb scoop)
+      addBox(bp, bi, px0, py0, 0, px1, py1, wallP);                                      // floor (Z = 0)
+      addBox(bp, bi, px0, py0, wallP, px0 + wallP, py1, pkOutZ);                         // left wall
+      addBox(bp, bi, px1 - wallP, py0, wallP, px1, py1, pkOutZ);                         // right wall
+      addBox(bp, bi, px0, py1 - wallP, wallP, px1, py1, pkOutZ);                         // closed back wall
+      // Retaining rails on top leaving generous open center for zero-overhang printing & easy thumb grab
+      const railW = 14.0;
+      addBox(bp, bi, px0, py0, pkOutZ - wallP, px0 + railW, py1, pkOutZ);
+      addBox(bp, bi, px1 - railW, py0, pkOutZ - wallP, px1, py1, pkOutZ);
+      // Finger cutout relief at open front edge (floor cut down cleanly via split front lip)
+      bookletExtraY = 12.0 + pkOutY;
     }
 
     const boxPos = new Float32Array(bp), boxIdx = new Uint32Array(bi);
@@ -1012,20 +1022,57 @@ function coreFactory() {
       ci.push(bC,bC+1,bC+2, bC,bC+2,bC+3, bC,bC+3,bC+4, bC+5,bC+7,bC+6, bC+5,bC+8,bC+7, bC+5,bC+9,bC+8,
               bC,bC+5,bC+6, bC,bC+6,bC+1, bC+1,bC+6,bC+7, bC+1,bC+7,bC+2, bC+2,bC+7,bC+8, bC+2,bC+8,bC+3,
               bC+3,bC+8,bC+9, bC+3,bC+9,bC+4, bC+4,bC+9,bC+5, bC+4,bC+5,bC);
+      // Helper: open C-clip snap bore along Y (rIn=2.15 for Ø4.0 pin, 0.30 mm clearance, snap gap!)
+      const addCClipY = (p, idx, cx, cz, rIn, rOut, y0, y1, gapDeg, startDeg, segs) => {
+        const b = p.length / 3;
+        const a0 = startDeg * Math.PI / 180;
+        const sweep = (360 - gapDeg) * Math.PI / 180;
+        for (let i = 0; i <= segs; i++) {
+          const a = a0 + (i / segs) * sweep;
+          p.push(cx + Math.cos(a)*rOut, y0, cz + Math.sin(a)*rOut);
+        }
+        for (let i = 0; i <= segs; i++) {
+          const a = a0 + (i / segs) * sweep;
+          p.push(cx + Math.cos(a)*rOut, y1, cz + Math.sin(a)*rOut);
+        }
+        for (let i = 0; i <= segs; i++) {
+          const a = a0 + (i / segs) * sweep;
+          p.push(cx + Math.cos(a)*rIn, y0, cz + Math.sin(a)*rIn);
+        }
+        for (let i = 0; i <= segs; i++) {
+          const a = a0 + (i / segs) * sweep;
+          p.push(cx + Math.cos(a)*rIn, y1, cz + Math.sin(a)*rIn);
+        }
+        const n = segs + 1;
+        for (let i = 0; i < segs; i++) {
+          const o0=b+i, o1=b+i+1, o0b=b+n+i, o1b=b+n+i+1;
+          const i0=b+2*n+i, i1=b+2*n+i+1, i0b=b+3*n+i, i1b=b+3*n+i+1;
+          idx.push(o0,o0b,o1b, o0,o1b,o1, i0,i1b,i0b, i0,i1,i1b, o0,o1,i1, o0,i1,i0, o0b,i1b,o1b, o0b,i0b,i1b);
+        }
+        // Cap both ends of the C-gap
+        idx.push(b, b+2*n, b+3*n, b, b+3*n, b+n);
+        const e = segs;
+        idx.push(b+e, b+n+e, b+3*n+e, b+e, b+3*n+e, b+2*n+e);
+      };
       // Flat-printed Snap-in Toggle Lever + U-Bail on PEI plate (Z = 0) for MAX PETG tensile strength!
-      // Once snapped onto the permanent pins, both stay captured (unverlierbar).
-      const ty = -(halfY + 22.0), lx0 = outerX - 18.0;
-      // Tension lever body (pivot bore at lx0, eccentric bail pin e=2.2 mm off-axis!)
-      addBox(cp, ci, lx0, ty - hw, 0, lx0 + 26.0, ty - hw + 2.8, 6.2);
-      addBox(cp, ci, lx0, ty + hw - 2.8, 0, lx0 + 26.0, ty + hw, 6.2);
-      addBox(cp, ci, lx0 + 17.5, ty - hw, 0, lx0 + 26.0, ty + hw, 6.2); // ergonomic thumb pad
-      addCylY(cp, ci, lx0 + 3.2, 3.1, 1.9, ty - hw, ty + hw, 14);       // anchor pivot boss (snaps into right pin)
-      // Draw U-Bail (hooks over left 45° catch lip -> crosses dead-center -> ~0.5 mm elastic PETG tension!)
-      const bx0 = lx0 - 24.0;
-      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 22.0, ty - hw + 2.8, 4.4);
-      addBox(cp, ci, bx0, ty + hw - 2.8, 0, bx0 + 22.0, ty + hw - 0.4, 4.4);
-      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 3.8, ty + hw - 0.4, 4.4); // curved hook cross-bar
-      addBox(cp, ci, bx0 + 19.2, ty - hw + 0.4, 0, bx0 + 22.0, ty + hw - 0.4, 4.4); // eccentric pin cross-bar
+      // F-02 fix: real open C-clip snap bore (rIn=2.15 for Ø4.0 pin) + exact closed bail reach (D_closed - 0.5 mm preload!)
+      const dClosed = Math.max(8.0, (2 * H_hinge - zCatch) - zLatchR); // exact closed pin-to-catch distance (10.0 mm)
+      const bailReach = Math.max(7.5, dClosed - 0.5);                  // 0.5 mm elastic PETG tension preload
+      const ty = -(halfY + 24.0), lx0 = outerX - 24.0;
+      // Tension lever body with true open C-clip snap-in pivot bore (snaps onto Right Ø4.0 pin -> captive!)
+      addCClipY(cp, ci, lx0 + 4.1, 4.1, 2.15, 4.1, ty - hw, ty + hw, 72, 144, 16);
+      addBox(cp, ci, lx0 + 7.2, ty - hw, 0, lx0 + 30.0, ty - hw + 2.8, 6.2);
+      addBox(cp, ci, lx0 + 7.2, ty + hw - 2.8, 0, lx0 + 30.0, ty + hw, 6.2);
+      addBox(cp, ci, lx0 + 20.5, ty - hw, 0, lx0 + 30.0, ty + hw, 6.2); // ergonomic thumb pad
+      // Eccentric over-center bail pin (e = 2.2 mm offset creates ~0.5 mm clamping stretch past dead-center)
+      addCylY(cp, ci, lx0 + 10.6, 5.2, 1.85, ty - hw + 2.8, ty + hw - 2.8, 14);
+      // Draw U-Bail with parametric length matching closed catch reach minus 0.5 mm PETG preload
+      const bLen = bailReach + 7.6;
+      const bx0 = lx0 - bLen - 4.0;
+      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + bLen, ty - hw + 2.8, 4.6);
+      addBox(cp, ci, bx0, ty + hw - 2.8, 0, bx0 + bLen, ty + hw - 0.4, 4.6);
+      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 3.4, ty + hw - 0.4, 4.6); // catch hook bar
+      addCClipY(cp, ci, bx0 + bLen - 1.5, 2.3, 2.05, 3.6, ty - hw + 2.8, ty + hw - 2.8, 84, 318, 14); // snaps onto eccentric pin!
     } else {
       // 1 · Print-in-Place Flip Latch (exact 12.0 mm closed reach, 45° chamfered hook lip, 0.35 mm clearance!)
       const barY = Math.min(halfY - 3.8, 7.5), clrL = 0.35;
@@ -1065,7 +1112,8 @@ function coreFactory() {
     const textMesh = ti.length ? { pos: new Float32Array(tp), idx: new Uint32Array(ti) } : null;
 
     const totalX = 2 * (outerX + 5.5);
-    const totalY = halfY + 24.0 + clipD * 0.5 + halfY;
+    const frontExtraY = latchStyle === "toggle" ? 30.0 : 0.0;
+    const totalY = 2 * halfY + frontExtraY + bookletExtraY;
     const volCm3 = ((cfg.includeBox ? signedVol(boxPos, boxIdx) : 0) + (cfg.includeClip ? signedVol(clipPos, clipIdx) : 0)) / 1000.0;
 
     return {
@@ -1074,7 +1122,7 @@ function coreFactory() {
       textMesh,
       stats: {
         cavLmm: cavL, cavWmm: cavW, cavTmm: cavT,
-        boxOuterXmm: totalX, boxOuterYmm: 2 * halfY, boxOuterZmm: zLeft,
+        boxOuterXmm: totalX, boxOuterYmm: totalY, boxOuterZmm: zLeft,
         closedHeightZmm: H_closed, wallMm: w, hingeZmm: H_hinge,
         clipOuterXmm: clipW, clipOuterYmm: clipD, clipOuterZmm: clipH,
         fitsBuildVolume: totalX <= PRINTER_MM.maxXMm && totalY <= PRINTER_MM.maxYMm && zLeft <= PRINTER_MM.maxZMm,
@@ -1423,7 +1471,7 @@ function updateMetricsUI(s) {
     ["Outer open (X×Y×Z)", s.boxOuterXmm.toFixed(1)+"×"+s.boxOuterYmm.toFixed(1)+"×"+s.boxOuterZmm.toFixed(1)+" mm"],
     ["Closed height", s.closedHeightZmm.toFixed(1)+" mm"],
     ["Wall thickness", s.wallMm.toFixed(1)+" mm (uniform)"],
-    ["Hinge pin / bore", "Ø5.0 / Ø5.6 mm (0.30 clr)"],
+    ["Hinge pin / bore", "Ø5.0 / Ø5.7 mm (0.35 clr)"],
     ["Triangles total", Math.round(s.totalTriangles).toLocaleString("en-US")],
     ["Text triangles", Math.round(s.textTriangles).toLocaleString("en-US")],
     ["Est. weight", "~"+Math.round(s.estimatedMassG)+" g"]

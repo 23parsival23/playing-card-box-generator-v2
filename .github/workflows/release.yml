@@ -50,6 +50,29 @@ jobs:
           cp generator/web/public/sw.js generator/web/dist/
       - name: Run Rust core unit tests
         run: cargo test --manifest-path generator/core/Cargo.toml
+      - name: Run parametric geometry sanity check (v2.2+)
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("generator/Playing_Card_Box_Generator.html", "utf8");
+            const m = html.match(/function coreFactory\(\) \{[\s\S]*?\n\}/);
+            if (!m) throw new Error("coreFactory missing");
+            const PRINTER_MM = { maxXMm: 340, maxYMm: 340, maxZMm: 345 };
+            const core = new Function("PRINTER_MM", m[0] + "\nreturn coreFactory();")(PRINTER_MM);
+            const skipbo = core.runCompute({
+              innerLengthMm: 87, innerWidthMm: 116.9, innerDepthMm: 24, wallMm: 3.2,
+              extraClearanceMm: 2.5, shrinkagePct: 0, densityGPerCm3: 1.27,
+              includeBox: true, includeClip: true, twoBayDivider: true,
+              bookletPocket: true, bookletLenMm: 115, bookletWidMm: 81, bookletThickMm: 5,
+              embossText: "SKIP-BO", embossVariant: "v1", embossMode: "deboss",
+              textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "toggle"
+            });
+            if (!skipbo.stats.fitsBuildVolume) throw new Error("Skip-Bo exceeds build volume!");
+            if (skipbo.stats.boxOuterYmm < 120) throw new Error("boxOuterYmm missing booklet pocket depth!");
+            if (skipbo.boxScaled.idx.length === 0 || skipbo.clipScaled.idx.length === 0) throw new Error("Empty mesh!");
+            console.log("GEOMETRY SANITY OK:", JSON.stringify(skipbo.stats));
+          '
       - name: Build Tauri v2 installer
         uses: tauri-apps/tauri-action@v0.5
         env:
