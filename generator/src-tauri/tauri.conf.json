@@ -33,7 +33,7 @@
       "endpoints": [
         "https://github.com/23parsival23/playing-card-box-generator-v2/releases/latest/download/latest.json"
       ],
-      "pubkey": "REPLACE_WITH_ED25519_PUBLIC_KEY",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFCRjgyNjk0MkI0QzY0NTcKUldSWFpFd3JsQ2I0RzdST3loazVzVVA0ODY5Y2hHQy91N2ZDNEM2V2hWZUVuVUlQYWZML2hGM2IK",
       "windows": {
         "installMode": "passive"
       }
