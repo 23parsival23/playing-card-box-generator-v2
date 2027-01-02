@@ -311,7 +311,8 @@
       <div class="field">
         <label for="latchSel">Captive Latch Mechanism</label>
         <select id="latchSel">
-          <option value="toggle" selected>4 · Over-Center Toggle Latch (Tension)</option>
+          <option value="peli" selected>5 · Peli Double-Throw (C-Lever, 2-Stage)</option>
+          <option value="toggle">4 · Over-Center Toggle Latch (Tension)</option>
           <option value="flip">1 · Print-in-Place Flip Latch</option>
           <option value="flex">2 · Integrated Flex Tab (1-Piece)</option>
           <option value="slider">3 · Captive Dovetail Slider (45°)</option>
@@ -388,7 +389,7 @@
 
     <section class="card">
       <h2 class="card-title" data-i18n="updTitle">Updates</h2>
-      <div class="sub-note" title="Only queries GitHub Releases for the latest version; no telemetry.">Version: v2.3.0 · MIT License · GitHub only</div>
+      <div class="sub-note" title="Only queries GitHub Releases for the latest version; no telemetry.">Version: v2.4.0 · MIT License · GitHub only</div>
       <div id="updLastChecked" class="sub-note">Last checked: never</div>
       <label class="check-lbl"><input type="checkbox" id="chkAutoUpd" checked>Auto-check on startup &amp; daily</label>
       <button class="btn-update" id="btnCheckUpdate" type="button" data-i18n="updBtn">↻ Check now</button>
@@ -449,7 +450,7 @@
           <div class="mouse-wrap"><div id="mouseDiagramWrap"></div><div id="navRows" style="flex:1;min-width:180px;"></div></div>
         </div>
         <div class="settings-page" id="page-updates">
-          <div class="sub-note" title="Only queries GitHub Releases; no telemetry.">Installed version: <strong>v2.3.0</strong> · Endpoint: GitHub Releases (Ed25519 signed in Tauri)</div>
+          <div class="sub-note" title="Only queries GitHub Releases; no telemetry.">Installed version: <strong>v2.4.0</strong> · Endpoint: GitHub Releases (Ed25519 signed in Tauri)</div>
           <div id="setUpdLast" class="sub-note">Last checked: never</div>
           <label class="check-lbl"><input type="checkbox" id="setAutoUpd" checked>Auto-check on startup &amp; daily</label>
           <button class="btn-update" id="btnSetCheckUpd" type="button">↻ Check now</button>
@@ -469,7 +470,7 @@
   <div class="modal-box" style="width:min(540px,96vw);">
     <div class="modal-head"><span>Update Available</span><button class="btn-icon" id="btnUpdClose" type="button">✕</button></div>
     <div style="padding:16px; display:flex; flex-direction:column; gap:10px;">
-      <div class="metrics"><div class="metric-k">Installed</div><div class="metric-v" id="updDlgCur">v2.3.0</div><div class="metric-k">Available</div><div class="metric-v" id="updDlgNew">-</div></div>
+      <div class="metrics"><div class="metric-k">Installed</div><div class="metric-v" id="updDlgCur">v2.4.0</div><div class="metric-k">Available</div><div class="metric-v" id="updDlgNew">-</div></div>
       <div class="rel-notes" id="updDlgNotes"></div>
       <div class="prog-track"><div class="prog-fill" id="updDlgProg"></div></div>
       <div class="sub-note" id="updDlgErr" style="color:var(--err-ink);"></div>
@@ -487,7 +488,7 @@
 "use strict";
 
 // ── 100% Independent Parametric Playing Card Box Generator (MIT License) ──
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 const REPO_RELEASES_API = "https://api.github.com/repos/23parsival23/playing-card-box-generator-v2/releases/latest";
 const REPO_RELEASES_PAGE = "https://github.com/23parsival23/playing-card-box-generator-v2/releases";
 const PRINTER_MM = Object.freeze({ maxXMm: 340.0, maxYMm: 340.0, maxZMm: 345.0 });
@@ -520,7 +521,7 @@ applyTheme(activeTheme);
 
 const CARD_PRESETS = Object.freeze([
   { id: "sonder-130", label: "Custom 130×90×20", innerLengthMm: 130.0, innerWidthMm: 90.0, innerDepthMm: 20.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
-  { id: "skip-bo",    label: "Skip-Bo (168 + Heft)", innerLengthMm: 87.0, innerWidthMm: 116.9, innerDepthMm: 33.9, extraClearanceMm: 2.5, twoBayDivider: true, bookletPocket: true, bookletLenMm: 115.0, bookletWidMm: 81.0, bookletThickMm: 5.0, embossText: "SKIP-BO", textureStyle: "ribs", latchStyle: "toggle" },
+  { id: "skip-bo",    label: "Skip-Bo (168 + Heft)", innerLengthMm: 87.0, innerWidthMm: 116.9, innerDepthMm: 33.9, extraClearanceMm: 2.5, twoBayDivider: true, bookletPocket: true, bookletLenMm: 115.0, bookletWidMm: 81.0, bookletThickMm: 5.0, embossText: "SKIP-BO", textureStyle: "ribs", latchStyle: "peli" },
   { id: "poker",      label: "Poker (Standard)", innerLengthMm: 90.0,  innerWidthMm: 65.0, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
   { id: "skat",       label: "Skat / Doppelkopf",innerLengthMm: 92.5,  innerWidthMm: 60.5, innerDepthMm: 18.5, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
   { id: "uno",        label: "UNO (108 cards)",  innerLengthMm: 90.0,  innerWidthMm: 58.5, innerDepthMm: 38.0, extraClearanceMm: 0.0, twoBayDivider: false, bookletPocket: false },
@@ -1066,6 +1067,54 @@ function coreFactory() {
       addBox(cp, ci, bx0, ty + hw - 2.8, 0, bx0 + bLen, ty + hw - 0.4, 4.6);
       addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 3.4, ty + hw - 0.4, 4.6); // catch hook bar
       addCClipY(cp, ci, bx0 + bLen - 1.5, 2.3, 2.05, 3.6, ty - hw + 2.8, ty + hw - 2.8, 84, 318, 14); // snaps onto eccentric pin!
+    } else if (latchStyle === "peli") {
+      // 5 · Peli Double-Throw (2-Stage "C"-Lever, 100% flat-printed on Z = 0, low-profile flush, PETG supports OFF!)
+      const lw = Math.min(14.0, cavT * 0.56), hw = lw * 0.5;
+      // Right outer anchor bracket + permanent Ø4.0 mm pivot pin
+      addBox(cp, ci, outerX, -hw - 2.6, zLatchR - 2.4, outerX + 4.4, -hw - 0.3, zLatchR + 2.4);
+      addBox(cp, ci, outerX,  hw + 0.3, zLatchR - 2.4, outerX + 4.4,  hw + 2.6, zLatchR + 2.4);
+      // Left outer 45°-chamfered catch hook lip (zero 90° overhang!)
+      const zCatch = zLeft - 4.0;
+      const bC = cp.length / 3;
+      cp.push(
+        -outerX,-hw,zCatch-2.4, -outerX-4.6,-hw,zCatch-2.4, -outerX-4.6,-hw,zCatch+0.4, -outerX-2.0,-hw,zCatch+3.0, -outerX,-hw,zCatch+3.0,
+        -outerX, hw,zCatch-2.4, -outerX-4.6, hw,zCatch-2.4, -outerX-4.6, hw,zCatch+0.4, -outerX-2.0, hw,zCatch+3.0, -outerX, hw,zCatch+3.0
+      );
+      ci.push(bC,bC+1,bC+2, bC,bC+2,bC+3, bC,bC+3,bC+4, bC+5,bC+7,bC+6, bC+5,bC+8,bC+7, bC+5,bC+9,bC+8,
+              bC,bC+5,bC+6, bC,bC+6,bC+1, bC+1,bC+6,bC+7, bC+1,bC+7,bC+2, bC+2,bC+7,bC+8, bC+2,bC+8,bC+3,
+              bC+3,bC+8,bC+9, bC+3,bC+9,bC+4, bC+4,bC+9,bC+5, bC+4,bC+5,bC);
+      // Helper: open C-clip snap bore along Y (0.30 mm clearance, printable flat on Z = 0!)
+      const addCClipY = (p, idx, cx, cz, rIn, rOut, y0, y1, gapDeg, startDeg, segs) => {
+        const b = p.length / 3, a0 = startDeg * Math.PI / 180, sweep = (360 - gapDeg) * Math.PI / 180;
+        for (let i = 0; i <= segs; i++) { const a = a0 + (i/segs)*sweep; p.push(cx+Math.cos(a)*rOut, y0, cz+Math.sin(a)*rOut); }
+        for (let i = 0; i <= segs; i++) { const a = a0 + (i/segs)*sweep; p.push(cx+Math.cos(a)*rOut, y1, cz+Math.sin(a)*rOut); }
+        for (let i = 0; i <= segs; i++) { const a = a0 + (i/segs)*sweep; p.push(cx+Math.cos(a)*rIn,  y0, cz+Math.sin(a)*rIn); }
+        for (let i = 0; i <= segs; i++) { const a = a0 + (i/segs)*sweep; p.push(cx+Math.cos(a)*rIn,  y1, cz+Math.sin(a)*rIn); }
+        const n = segs + 1;
+        for (let i = 0; i < segs; i++) {
+          const o0=b+i, o1=b+i+1, o0b=b+n+i, o1b=b+n+i+1, i0=b+2*n+i, i1=b+2*n+i+1, i0b=b+3*n+i, i1b=b+3*n+i+1;
+          idx.push(o0,o0b,o1b, o0,o1b,o1, i0,i1b,i0b, i0,i1,i1b, o0,o1,i1, o0,i1,i0, o0b,i1b,o1b, o0b,i0b,i1b);
+        }
+        idx.push(b, b+2*n, b+3*n, b, b+3*n, b+n);
+        const e = segs; idx.push(b+e, b+n+e, b+3*n+e, b+e, b+3*n+e, b+2*n+e);
+      };
+      // Flat-printed Peli Double-Throw "C"-LEVER (Z = 0, LOW PROFILE — lays flush against box wall!)
+      const dClosed = Math.max(8.0, (2 * H_hinge - zCatch) - zLatchR);
+      const bailReach = Math.max(7.5, dClosed - 0.5); // 0.5 mm PETG preload tension
+      const ty = -(halfY + 24.0), lx0 = outerX - 30.0;
+      addCClipY(cp, ci, lx0 + 4.1, 4.1, 2.15, 4.1, ty - hw, ty + hw, 72, 144, 16); // snaps onto Ø4.0 pin (captive!)
+      addBox(cp, ci, lx0 + 7.0, ty - hw, 0, lx0 + 34.0, ty - hw + 2.8, 5.8);       // flat low-profile side arm L
+      addBox(cp, ci, lx0 + 7.0, ty + hw - 2.8, 0, lx0 + 34.0, ty + hw, 5.8);       // flat low-profile side arm R
+      addBox(cp, ci, lx0 + 25.0, ty - hw, 0, lx0 + 34.0, ty + hw, 5.8);            // thumb lift bridge (flush!)
+      addBox(cp, ci, lx0 + 30.0, ty - hw, 5.8, lx0 + 34.0, ty + hw, 8.2);          // subtle low pry-lift lip (+2.4 mm)
+      addBox(cp, ci, lx0 + 7.0, ty - hw, 0, lx0 + 11.4, ty + hw, 7.6);             // lower C-pry heel (fulcrum bar!)
+      addCylY(cp, ci, lx0 + 12.2, 4.6, 1.85, ty - hw + 2.8, ty + hw - 2.8, 14);    // eccentric over-center pin
+      // Flat-printed Inner Hook Link (Z = 0, max PETG tensile strength along layer lines!)
+      const bLen = bailReach + 7.6, bx0 = lx0 - bLen - 4.0;
+      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + bLen, ty - hw + 2.8, 4.6);
+      addBox(cp, ci, bx0, ty + hw - 2.8, 0, bx0 + bLen, ty + hw - 0.4, 4.6);
+      addBox(cp, ci, bx0, ty - hw + 0.4, 0, bx0 + 3.4, ty + hw - 0.4, 4.6);
+      addCClipY(cp, ci, bx0 + bLen - 1.5, 2.3, 2.05, 3.6, ty - hw + 2.8, ty + hw - 2.8, 84, 318, 14);
     } else {
       // 1 · Print-in-Place Flip Latch (exact 12.0 mm closed reach, 45° chamfered hook lip, 0.35 mm clearance!)
       const barY = Math.min(halfY - 3.8, 7.5), clrL = 0.35;
@@ -1105,7 +1154,7 @@ function coreFactory() {
     const textMesh = ti.length ? { pos: new Float32Array(tp), idx: new Uint32Array(ti) } : null;
 
     const totalX = 2 * (outerX + 5.5);
-    const frontExtraY = latchStyle === "toggle" ? 30.0 : 0.0;
+    const frontExtraY = (latchStyle === "toggle" || latchStyle === "peli") ? 30.0 : 0.0;
     const totalY = 2 * halfY + frontExtraY + bookletExtraY;
     const volCm3 = ((cfg.includeBox ? signedVol(boxPos, boxIdx) : 0) + (cfg.includeClip ? signedVol(clipPos, clipIdx) : 0)) / 1000.0;
 
@@ -1222,7 +1271,7 @@ function coreFactory() {
       '<text x="0" y="37">Clip outer: '+s.clipOuterXmm.toFixed(1)+' × '+s.clipOuterYmm.toFixed(1)+' × '+s.clipOuterZmm.toFixed(1)+' mm · Mass est.: ~'+Math.round(s.estimatedMassG)+' g</text>' +
       '<text x="0" y="46">Build volume (340×340×345 mm): '+(s.fitsBuildVolume?'OK':'EXCEEDS')+' · Supports: OFF</text></g>' +
       '<g transform="translate(230,226)"><rect width="180" height="61" fill="#fff" stroke="#000" stroke-width="0.7"/><line x1="0" y1="14" x2="180" y2="14" stroke="#000" stroke-width="0.35"/><line x1="0" y1="30" x2="180" y2="30" stroke="#000" stroke-width="0.35"/><line x1="0" y1="47" x2="180" y2="47" stroke="#000" stroke-width="0.35"/><line x1="118" y1="47" x2="118" y2="61" stroke="#000" stroke-width="0.35"/>' +
-      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.3.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V230</text></g></svg>';
+      '<text x="3" y="9" font-size="3.6">License: MIT   Version: v2.4.0   Date: '+d+'</text><text x="3" y="24" font-size="3.6">Printer: Anycubic Kobra S1 Max (0.4 mm, 0.20 mm)</text><text x="3" y="40" font-size="3.6">Material: '+esc(cfg.materialLabel)+' · Text: '+esc(cfg.embossText)+'</text><text x="3" y="56" font-size="4.8" font-weight="700">Card Box '+cfg.innerLengthMm+'×'+cfg.innerWidthMm+'×'+cfg.innerDepthMm+'</text><text x="122" y="56" font-size="3.6">PCB-MIT-V240</text></g></svg>';
   }
 
   function runExport(cfg, fmt) {
@@ -1255,7 +1304,7 @@ const state = {
   materialId: "none", includeBox: true, includeClip: true,
   twoBayDivider: false, bookletPocket: false, bookletLenMm: 115, bookletWidMm: 81, bookletThickMm: 5,
   embossText: "Playing Card Box", embossVariant: "v1", embossMode: "deboss", embossSizeMm: 8, embossDepthMm: 0.8,
-  textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "toggle"
+  textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "peli"
 };
 
 const presetGrid = document.getElementById("presetGrid");

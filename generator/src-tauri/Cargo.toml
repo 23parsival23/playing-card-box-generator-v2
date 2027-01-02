@@ -1,6 +1,6 @@
 [package]
 name = "playing-card-box-generator"
-version = "2.3.0"
+version = "2.4.0"
 edition = "2021"
 license = "MIT"
 description = "Playing Card Box Generator - 100% Offline Desktop App (MIT)"

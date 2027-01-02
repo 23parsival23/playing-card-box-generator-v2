@@ -66,7 +66,7 @@ jobs:
               includeBox: true, includeClip: true, twoBayDivider: true,
               bookletPocket: true, bookletLenMm: 115, bookletWidMm: 81, bookletThickMm: 5,
               embossText: "SKIP-BO", embossVariant: "v1", embossMode: "deboss",
-              textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "toggle"
+              textureStyle: "ribs", texDepthMm: 0.8, latchStyle: "peli"
             });
             if (!skipbo.stats.fitsBuildVolume) throw new Error("Skip-Bo exceeds build volume!");
             if (skipbo.stats.boxOuterYmm > 80) throw new Error("Expected integrated 3-bay body without separate tray!");
